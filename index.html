@@ -12,7 +12,12 @@
     
     <style>
         /* ===================================================
-          قاموس لابات 
+          قاموس لابات
+
+        .sign-card-cunei, .ed-cunei, .home-cuneiform, .popup-cuneiform {
+            font-family: var(--cuneiform-font) !important;
+        }
+ 
            =================================================== */
 
         @font-face { font-family: 'Assyrian'; src: url('Assyrian.ttf'); font-display: swap; }
@@ -754,7 +759,7 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
         .sign-card-cunei {
-            font-family: var(--cuneiform-font), 'Sumerian', serif !important;
+            font-family: var(--cuneiform-font) !important;
             font-size: 3.2rem;
             color: var(--cuneiform-color);
             line-height: 1;
@@ -14622,14 +14627,50 @@
             };
         }
 
+        let _sharedSignCanvas = null;
+        let _sharedSignCtx = null;
+        function getSharedSignCanvas() {
+            if (!_sharedSignCanvas) {
+                _sharedSignCanvas = document.createElement("canvas");
+                _sharedSignCanvas.width = 64;
+                _sharedSignCanvas.height = 64;
+                _sharedSignCtx = _sharedSignCanvas.getContext("2d");
+            }
+            return { canvas: _sharedSignCanvas, ctx: _sharedSignCtx };
+        }
+
+        function analyzeSignWedgesFast(char) {
+            const { canvas, ctx } = getSharedSignCanvas();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 64, 64);
+            ctx.fillStyle = "#000000";
+            ctx.font = "44px " + (getComputedStyle(document.documentElement).getPropertyValue("--cuneiform-font") || "Sumerian");
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(char, 32, 32);
+            return analyzeInputWedges(canvas);
+        }
+
+        function getSignFeaturesFast(char) {
+            const { canvas, ctx } = getSharedSignCanvas();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 64, 64);
+            ctx.fillStyle = "#000000";
+            ctx.font = "44px " + (getComputedStyle(document.documentElement).getPropertyValue("--cuneiform-font") || "Sumerian");
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(char, 32, 32);
+            return _extractGrayscaleFeatures(canvas, 64, 64);
+        }
+
         function precomputeSignDatabase() {
-            cuneiformDatabase = extractCuneiformSigns().map(item => {
-                const features = getSignFeatures(item.char);
-                const wedges = analyzeSignWedges(item.char);
+            if (cuneiformDatabase && cuneiformDatabase.length > 0 && cuneiformDatabase[0].features) return;
+            const signs = extractCuneiformSigns();
+            cuneiformDatabase = signs.map(item => {
                 return {
                     ...item,
-                    features: features,
-                    wedges: wedges
+                    features: getSignFeaturesFast(item.char),
+                    wedges: analyzeSignWedgesFast(item.char)
                 };
             });
         }
