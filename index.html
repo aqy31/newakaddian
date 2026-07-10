@@ -736,8 +736,25 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.05);
             border-color: var(--accent);
         }
+        .script-pills-btn {
+            padding: 6px 14px;
+            font-family: 'EB Garamond', 'Amiri', serif;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .script-pills-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
         .sign-card-cunei {
-            font-family: 'Assyrian', serif !important;
+            font-family: var(--cuneiform-font), 'Sumerian', serif !important;
             font-size: 3.2rem;
             color: var(--cuneiform-color);
             line-height: 1;
@@ -1041,8 +1058,14 @@
 
     <div id="signSearchPage" class="page">
         <div class="about-content" style="max-width: 800px; padding-bottom: 80px;">
-            <h2 data-i18n="sign_search_title" style="text-align: center; margin-bottom: 24px;">البحث بالعلامة المسمارية</h2>
+            <h2 data-i18n="sign_search_title" style="text-align: center; margin-bottom: 12px;">البحث بالعلامة المسمارية</h2>
             
+            <div class="cuneiform-script-bar" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+                <button class="script-pills-btn active" data-font="Sumerian">الخط السومري (Sumerian)</button>
+                <button class="script-pills-btn" data-font="Babylonian">الخط البابلي (Babylonian)</button>
+                <button class="script-pills-btn" data-font="Assyrian">الخط الآشوري (Assyrian)</button>
+            </div>
+
             <div class="sign-search-modes">
                 <button class="toggle-btn active" id="btnModeWedges" data-mode="wedges" data-i18n="mode_wedges">البحث بالمسامير والزوايا</button>
                 <button class="toggle-btn" id="btnModeImage" data-mode="image" data-i18n="mode_image">تحليل صورة</button>
@@ -14824,6 +14847,25 @@
             reader.readAsDataURL(file);
         }
 
+        function initScriptSwitcher() {
+            const btns = document.querySelectorAll(".script-pills-btn");
+            btns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    btns.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    const fontName = btn.dataset.font;
+                    document.documentElement.style.setProperty("--cuneiform-font", "'" + fontName + "', serif");
+                    
+                    const fontItems = document.getElementById("fontItems");
+                    if (fontItems) {
+                        fontItems.querySelectorAll(".ccs-item").forEach(i => {
+                            if (i.dataset.value === fontName) i.click();
+                        });
+                    }
+                });
+            });
+        }
+
         function initWedgesSelectors() {
             const setupGroup = (containerId, callback) => {
                 const container = document.getElementById(containerId);
@@ -14976,6 +15018,7 @@
         function initSignSearch() {
             if (isSignSearchInitialized) return;
             
+            initScriptSwitcher();
             initWedgesSelectors();
             initDrawingCanvas();
             
