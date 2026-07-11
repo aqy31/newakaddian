@@ -93,10 +93,22 @@
             direction: rtl;
             min-height: 100vh;
             transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        .page { display: none; }
-        .page.active { display: block; animation: fadeIn 0.25s ease; }
+        .page {
+            display: none;
+            width: 100%;
+            min-height: calc(100vh - 55px);
+            box-sizing: border-box;
+            background: var(--bg);
+        }
+        
+        .page.active {
+            display: block;
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         #topNav {
@@ -687,7 +699,7 @@
             align-items: center;
             gap: 12px;
             width: 100%;
-            max-width: 320px;
+            max-width: 420px;
         }
         #drawSearchCanvas {
             background: #ffffff;
@@ -797,7 +809,15 @@
         html[lang="ar"] .search-mode-section {
             direction: rtl;
         }
+
+        /* Pages layer shadows for premium overlapping look */
+        .page {
+            box-shadow: 0 0 25px rgba(0,0,0,0.15);
+        }
         
+        body {
+            touch-action: manipulation; /* Disables double-tap zoom on mobile inputs and buttons */
+        }
     </style>
 </head>
 <body>
@@ -1072,51 +1092,16 @@
             </div>
 
             <div class="sign-search-modes">
-                <button class="toggle-btn active" id="btnModeWedges" data-mode="wedges" data-i18n="mode_wedges">البحث بالمسامير والزوايا</button>
+                <button class="toggle-btn active" id="btnModeCatalog" data-mode="catalog" data-i18n="mode_catalog">فهرس العلامات المسمارية</button>
                 <button class="toggle-btn" id="btnModeImage" data-mode="image" data-i18n="mode_image">تحليل صورة</button>
                 <button class="toggle-btn" id="btnModeDraw" data-mode="draw" data-i18n="mode_draw">رسم العلامة</button>
             </div>
             
-            <!-- Mode 1: Wedges Section -->
-            <div id="modeWedgesSection" class="search-mode-section active">
-                <p data-i18n="wedges_intro" style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 20px; text-align: center;">اختر عدد المسامير الأفقية، العمودية، والزوايا لتصفية العلامات المسمارية.</p>
-                <div class="wedge-selectors">
-                    <div class="wedge-selector-group">
-                        <label data-i18n="label_horizontal_wedges">المسامير الأفقية (Horizontal)</label>
-                        <div class="selector-options" id="optHorizontal">
-                            <button class="opt-btn active" data-val="any" data-i18n="opt_any">الكل</button>
-                            <button class="opt-btn" data-val="0">0</button>
-                            <button class="opt-btn" data-val="1">1</button>
-                            <button class="opt-btn" data-val="2">2</button>
-                            <button class="opt-btn" data-val="3">3</button>
-                            <button class="opt-btn" data-val="4">4</button>
-                            <button class="opt-btn" data-val="5+">5+</button>
-                        </div>
-                    </div>
-                    <div class="wedge-selector-group">
-                        <label data-i18n="label_vertical_wedges">المسامير العمودية (Vertical)</label>
-                        <div class="selector-options" id="optVertical">
-                            <button class="opt-btn active" data-val="any" data-i18n="opt_any">الكل</button>
-                            <button class="opt-btn" data-val="0">0</button>
-                            <button class="opt-btn" data-val="1">1</button>
-                            <button class="opt-btn" data-val="2">2</button>
-                            <button class="opt-btn" data-val="3">3</button>
-                            <button class="opt-btn" data-val="4">4</button>
-                            <button class="opt-btn" data-val="5+">5+</button>
-                        </div>
-                    </div>
-                    <div class="wedge-selector-group">
-                        <label data-i18n="label_angle_wedges">الزوايا (Angles / Winkelhaken)</label>
-                        <div class="selector-options" id="optAngles">
-                            <button class="opt-btn active" data-val="any" data-i18n="opt_any">الكل</button>
-                            <button class="opt-btn" data-val="0">0</button>
-                            <button class="opt-btn" data-val="1">1</button>
-                            <button class="opt-btn" data-val="2">2</button>
-                            <button class="opt-btn" data-val="3">3</button>
-                            <button class="opt-btn" data-val="4">4</button>
-                            <button class="opt-btn" data-val="5+">5+</button>
-                        </div>
-                    </div>
+            <!-- Mode 1: Catalog Section -->
+            <div id="modeCatalogSection" class="search-mode-section active">
+                <p data-i18n="catalog_intro" style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 20px; text-align: center;">تصفح واعرض العلامات المسمارية المدرجة بقيمها الصوتية أو ابحث عن رقم لابات.</p>
+                <div style="max-width: 500px; margin: 0 auto 20px; display: flex; gap: 8px;">
+                    <input type="text" id="catalogSearchInput" placeholder="ابحث برقم العلامة، القيمة الصوتية، أو الاسم..." style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
                 </div>
             </div>
             
@@ -1142,10 +1127,16 @@
                 <p data-i18n="draw_intro" style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 20px; text-align: center;">ارسم العلامة المسمارية في المربع أدناه للبحث عنها ومطابقتها.</p>
                 <div class="canvas-container">
                     <div class="canvas-wrapper">
-                        <canvas id="drawSearchCanvas" width="300" height="300"></canvas>
-                        <div class="canvas-controls">
-                            <button class="size-btn" id="btnClearCanvas" data-i18n="btn_clear_canvas">مسح اللوحة</button>
-                            <button class="size-btn" id="btnSearchDrawing" data-i18n="btn_search_drawing" style="background: var(--accent); color: white; border-color: var(--accent);">مطابقة الرسم</button>
+                        <canvas id="drawSearchCanvas" width="400" height="400"></canvas>
+                        <div class="canvas-controls" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; width: 100%;">
+                            <button class="size-btn" id="btnModeDrawFree" style="background: var(--accent); color: white; border: none;" data-i18n="btn_mode_free">رسم حر ✏️</button>
+                            <button class="size-btn" id="btnAddWedgeH" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" data-i18n="btn_add_wedge_h">+ أفقي ▬</button>
+                            <button class="size-btn" id="btnAddWedgeV" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" data-i18n="btn_add_wedge_v">+ عمودي ▮</button>
+                            <button class="size-btn" id="btnAddWedgeA" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" data-i18n="btn_add_wedge_a">+ زاوية 📐</button>
+                            <button class="size-btn" id="btnRotateWedge" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" data-i18n="btn_rotate_selected">تدوير المختار ↻</button>
+                            <button class="size-btn" id="btnUndoCanvas" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" data-i18n="btn_undo">تراجع ↩</button>
+                            <button class="size-btn" id="btnClearCanvas" data-i18n="btn_clear_canvas" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);">مسح اللوحة 🗑</button>
+                            <button class="size-btn" id="btnSearchDrawing" data-i18n="btn_search_drawing" style="background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; flex-grow: 1; margin-top: 4px;">مطابقة الرسم 🔍</button>
                         </div>
                     </div>
                 </div>
@@ -13453,10 +13444,10 @@
                 label_cunei: 'مسماري',
                 nav_sign_search: 'البحث بالعلامة',
                 sign_search_title: 'البحث بالعلامة المسمارية',
-                mode_wedges: 'البحث بالمسامير والزوايا',
+                mode_catalog: 'فهرس العلامات المسمارية',
                 mode_image: 'تحليل صورة',
                 mode_draw: 'رسم العلامة',
-                wedges_intro: 'اختر عدد المسامير الأفقية، العمودية، والزوايا لتصفية العلامات المسمارية.',
+                catalog_intro: 'تصفح واعرض العلامات المسمارية المدرجة بقيمها الصوتية أو ابحث عن رقم لابات.',
                 label_horizontal_wedges: 'المسامير الأفقية',
                 label_vertical_wedges: 'المسامير العمودية',
                 label_angle_wedges: 'الزوايا (Winkelhaken)',
@@ -13531,10 +13522,10 @@
                 label_cunei: 'Cuneiform',
                 nav_sign_search: 'Search by Sign',
                 sign_search_title: 'Search by Cuneiform Sign',
-                mode_wedges: 'Wedges & Angles Search',
+                mode_catalog: 'Cuneiform Signs Catalog',
                 mode_image: 'Analyze Image',
                 mode_draw: 'Draw Sign',
-                wedges_intro: 'Select the number of horizontal, vertical, and angle wedges to filter cuneiform signs.',
+                catalog_intro: 'Browse cuneiform signs with phonetic values or search for Labat numbers.',
                 label_horizontal_wedges: 'Horizontal Wedges',
                 label_vertical_wedges: 'Vertical Wedges',
                 label_angle_wedges: 'Angles (Winkelhaken)',
@@ -13558,6 +13549,7 @@
             initScrollHide();
             initImageZoomPan();
             initSignSearch();
+            initSwipeBackGesture();
         });
 
         function clearSearch() {
@@ -13641,7 +13633,7 @@
                     clearSearch();
                     setActiveNav('navSignSearch');
                     showPage('signSearchPage');
-                    backBtn.style.display = 'none';
+                    backBtn.style.display = 'flex';
                     closeSidePanel();
                 });
             }
@@ -13652,6 +13644,7 @@
                     clearSearch();
                     setActiveNav('navSignSearch');
                     showPage('signSearchPage');
+                    document.getElementById('backBtn').style.display = 'flex';
                     closeSidePanel();
                 });
             }
@@ -13678,10 +13671,26 @@
                 
                 if (entryDetail.style.display === 'block') {
                     entryDetail.style.display = 'none';
-                    document.getElementById('searchResults').style.display = 'block';
-                    document.getElementById('searchInput').focus();
+                    if (typeof detailPageSource !== 'undefined' && detailPageSource === 'signSearch') {
+                        isTransitioningBack = true;
+                        setActiveNav('navSignSearch');
+                        showPage('signSearchPage');
+                        document.getElementById('backBtn').style.display = 'flex';
+                    } else {
+                        document.getElementById('searchResults').style.display = 'block';
+                        document.getElementById('searchInput').focus();
+                    }
+                } else if (document.getElementById('signSearchPage').classList.contains('active')) {
+                    clearSearch();
+                    isTransitioningBack = true;
+                    setActiveNav('navHome');
+                    showPage('homePage');
+                    document.getElementById('mainIndexSelection').style.display = 'flex';
+                    document.getElementById('namesCategories').style.display = 'none';
+                    document.getElementById('backBtn').style.display = 'none';
                 } else if (document.getElementById('searchPage').classList.contains('active')) {
                     clearSearch();
+                    isTransitioningBack = true;
                     setActiveNav('navHome');
                     showPage('homePage');
                     
@@ -13754,6 +13763,7 @@
                     fontSelectedText.setAttribute('data-i18n', item.getAttribute('data-i18n'));
                     fontSelectedText.textContent = item.textContent;
                     document.documentElement.style.setProperty('--cuneiform-font', `'${val}', serif`);
+                    if (typeof onFontChanged === 'function') onFontChanged();
                     fontSelected.classList.remove('open');
                     fontItems.classList.remove('open');
                 });
@@ -14114,7 +14124,7 @@
                     return `
                         ${extraAr}
                         <div class="ed-row">
-                            <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color:var(--red);">
+                            <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color: var(--accent); cursor: pointer; text-decoration: underline;" onclick="openSignDetailModalByLabat('${r.labat}')" title="عرض تفاصيل العلامة ومطابقاتها">
                                 ${r.labat ? r.labat : ''}
                             </span>
                             <span class="ed-cunei">
@@ -14146,9 +14156,9 @@
 
                 const readingsHTML = entry.sumerianReadings.map(r => `
                     <div class="ed-row">
-                        <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color:var(--red);">
-                            <span class="lang-ar" style="cursor:pointer; color:inherit; text-decoration:underline;" onclick="openImgModal('${r.labat}')" title="عرض صورة المصدر">العلامة:${r.labat || ''}</span>
-                            <span class="lang-en" style="cursor:pointer; color:inherit; text-decoration:underline;" onclick="openImgModal('${r.labat}')" title="View Source Image">Sign:${r.labat || ''}</span>
+                        <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color: var(--accent); cursor: pointer; text-decoration: underline;" onclick="openSignDetailModalByLabat('${r.labat}')" title="عرض تفاصيل العلامة ومطابقاتها">
+                            <span class="lang-ar">العلامة:${r.labat || ''}</span>
+                            <span class="lang-en">Sign:${r.labat || ''}</span>
                         </span>
                         <div class="ed-row-left">
                             <span class="ed-sum">${r.sumerian}</span>
@@ -14341,6 +14351,1134 @@
         /* ===================================================
            CUNEIFORM SIGN SEARCH ENGINE IMPLEMENTATION
            =================================================== */
+        const LABAT_SIGNS_DATA = [
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a",
+                        "phoneticAcc": "a",
+                        "labat": "579",
+                        "char": "𒀀",
+                        "name": "A",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₂",
+                        "phoneticAcc": "á",
+                        "labat": "334",
+                        "char": "𒀉",
+                        "name": "A₂ (Á)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₃",
+                        "phoneticAcc": "à",
+                        "labat": "393",
+                        "char": "𒂊",
+                        "name": "E (A₃)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₄",
+                        "phoneticAcc": "a₄",
+                        "labat": "571",
+                        "char": "𒀀𒀀",
+                        "name": "A₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₅",
+                        "phoneticAcc": "a₅",
+                        "labat": "97",
+                        "char": "𒀝",
+                        "name": "AK (A₅)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₆",
+                        "phoneticAcc": "a₆",
+                        "labat": "614",
+                        "char": "─",
+                        "name": "A₆",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₇",
+                        "phoneticAcc": "a₇",
+                        "labat": "589",
+                        "char": "─",
+                        "name": "A₇",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₈",
+                        "phoneticAcc": "a₈",
+                        "labat": "575",
+                        "char": "─",
+                        "name": "A₈",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₉",
+                        "phoneticAcc": "a₉",
+                        "labat": "522",
+                        "char": "─",
+                        "name": "A₉",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "a₁₀",
+                        "phoneticAcc": "a₁₀",
+                        "labat": "556",
+                        "char": "─",
+                        "name": "A₁₀",
+                        "notes": "(?)"
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "'a (a')",
+                        "phoneticAcc": "'a",
+                        "labat": "397",
+                        "char": "𒄴",
+                        "name": "AH ('A)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "'a₂ (á')",
+                        "phoneticAcc": "'á",
+                        "labat": "398",
+                        "char": "𒄭",
+                        "name": "HI ('A₂)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "'a₃ (à')",
+                        "phoneticAcc": "'à",
+                        "labat": "324",
+                        "char": "KAM",
+                        "name": "KAM ('A₃)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "'a₄",
+                        "phoneticAcc": "'a₄",
+                        "labat": "579",
+                        "char": "𒀀",
+                        "name": "A ('A₄)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ab, ap",
+                        "phoneticAcc": "ab, ap",
+                        "labat": "128",
+                        "char": "𒀊",
+                        "name": "AB",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ab₂, ap₂",
+                        "phoneticAcc": "áb, áp",
+                        "labat": "420",
+                        "char": "𒀖",
+                        "name": "AB₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ab₃, ap₃, aba",
+                        "phoneticAcc": "àb, àp, aba",
+                        "labat": "145",
+                        "char": "AD",
+                        "name": "AB₃ / AD",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ab₄, aba₄",
+                        "phoneticAcc": "ab₄, aba₄",
+                        "labat": "195",
+                        "char": "UNUG",
+                        "name": "AB₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "abgal",
+                        "phoneticAcc": "abgal",
+                        "labat": "87",
+                        "char": "𒉣𒈨",
+                        "name": "ABGAL (NUN.ME)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ablal",
+                        "phoneticAcc": "ablal",
+                        "labat": "525",
+                        "char": "─",
+                        "name": "ABLAL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ablal₂",
+                        "phoneticAcc": "ablal₂",
+                        "labat": "522",
+                        "char": "─",
+                        "name": "ABLAL₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ablal₃",
+                        "phoneticAcc": "ablal₃",
+                        "labat": "512",
+                        "char": "─",
+                        "name": "ABLAL₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "abni",
+                        "phoneticAcc": "abni",
+                        "labat": "165",
+                        "char": "─",
+                        "name": "ABNI",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "abrig",
+                        "phoneticAcc": "abrig",
+                        "labat": "87",
+                        "char": "𒉣𒈨",
+                        "name": "ABRIG",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "absin",
+                        "phoneticAcc": "absin",
+                        "labat": "464",
+                        "char": "─",
+                        "name": "ABSIN",
+                        "notes": "?"
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "absin₂",
+                        "phoneticAcc": "absin₂",
+                        "labat": "128",
+                        "char": "𒀊",
+                        "name": "ABSIN₂",
+                        "notes": "?"
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "absin₃",
+                        "phoneticAcc": "absin₃",
+                        "labat": "56",
+                        "char": "𒀳",
+                        "name": "ABSIN₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "abzu",
+                        "phoneticAcc": "abzu",
+                        "labat": "6",
+                        "char": "𒍪𒀊",
+                        "name": "ABZU (ZU.AB)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ad, at, aṭ",
+                        "phoneticAcc": "ad, at, aṭ",
+                        "labat": "145",
+                        "char": "𒀜",
+                        "name": "AD",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ad₂, at₂, aṭ₂",
+                        "phoneticAcc": "ád, át, áṭ",
+                        "labat": "10",
+                        "char": "─",
+                        "name": "AD₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ad₃",
+                        "phoneticAcc": "àd",
+                        "labat": "537",
+                        "char": "─",
+                        "name": "AD₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ad₄",
+                        "phoneticAcc": "ad₄",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "AD₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adab",
+                        "phoneticAcc": "adab",
+                        "labat": "195",
+                        "char": "𒌓𒉣𒆠",
+                        "name": "ADAB",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adama",
+                        "phoneticAcc": "adama",
+                        "labat": "69",
+                        "char": "─",
+                        "name": "ADAMA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adamen",
+                        "phoneticAcc": "adamen",
+                        "labat": "330",
+                        "char": "─",
+                        "name": "ADAMEN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adamen₂",
+                        "phoneticAcc": "adamen₂",
+                        "labat": "151",
+                        "char": "─",
+                        "name": "ADAMEN₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adamen₃",
+                        "phoneticAcc": "adamen₃",
+                        "labat": "228",
+                        "char": "─",
+                        "name": "ADAMEN₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adan",
+                        "phoneticAcc": "adan",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "ADAN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "addir",
+                        "phoneticAcc": "addir",
+                        "labat": "164",
+                        "char": "─",
+                        "name": "ADDIR",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "adkin",
+                        "phoneticAcc": "adkin",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "ADKIN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ag, ak, aq",
+                        "phoneticAcc": "ag, ak, aq",
+                        "labat": "97",
+                        "char": "𒀝",
+                        "name": "AG / AK / AQ",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 1",
+                        "phoneticSub": "ag₂",
+                        "phoneticAcc": "ág",
+                        "labat": "183",
+                        "char": "𒅅",
+                        "name": "AG₂ (IG)",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ag₃",
+                        "phoneticAcc": "àg",
+                        "labat": "341",
+                        "char": "─",
+                        "name": "AG₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "aga",
+                        "phoneticAcc": "aga",
+                        "labat": "347",
+                        "char": "AGA",
+                        "name": "AGA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agam",
+                        "phoneticAcc": "agam",
+                        "labat": "580",
+                        "char": "─",
+                        "name": "AGAM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agan",
+                        "phoneticAcc": "agan",
+                        "labat": "251",
+                        "char": "─",
+                        "name": "AGAN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agam₂",
+                        "phoneticAcc": "agam₂",
+                        "labat": "500",
+                        "char": "─",
+                        "name": "AGAM₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agar",
+                        "phoneticAcc": "agar",
+                        "labat": "526",
+                        "char": "─",
+                        "name": "AGAR",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agar₂",
+                        "phoneticAcc": "agar₂",
+                        "labat": "501",
+                        "char": "─",
+                        "name": "AGAR₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agar₃",
+                        "phoneticAcc": "agar₃",
+                        "labat": "571",
+                        "char": "─",
+                        "name": "AGAR₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agar₄",
+                        "phoneticAcc": "agar₄",
+                        "labat": "87",
+                        "char": "─",
+                        "name": "AGAR₄",
+                        "notes": "?"
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agar₅",
+                        "phoneticAcc": "agar₅",
+                        "labat": "199",
+                        "char": "─",
+                        "name": "AGAR₅",
+                        "notes": "?"
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agargara",
+                        "phoneticAcc": "agargara",
+                        "labat": "401",
+                        "char": "─",
+                        "name": "AGARGARA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agargara₂",
+                        "phoneticAcc": "agargara₂",
+                        "labat": "137",
+                        "char": "─",
+                        "name": "AGARGARA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agarin",
+                        "phoneticAcc": "agarin",
+                        "labat": "452",
+                        "char": "─",
+                        "name": "AGARIN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agarin₂",
+                        "phoneticAcc": "agarin₂",
+                        "labat": "398",
+                        "char": "─",
+                        "name": "AGARIN₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agarin₃",
+                        "phoneticAcc": "agarin₃",
+                        "labat": "331",
+                        "char": "─",
+                        "name": "AGARIN₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "agrig",
+                        "phoneticAcc": "agrig",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "AGRIG",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ah",
+                        "phoneticAcc": "ah",
+                        "labat": "60",
+                        "char": "─",
+                        "name": "AH",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ah₂",
+                        "phoneticAcc": "áh",
+                        "labat": "102",
+                        "char": "─",
+                        "name": "AH₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ah₃",
+                        "phoneticAcc": "àh",
+                        "labat": "571",
+                        "char": "─",
+                        "name": "AH₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ah₄",
+                        "phoneticAcc": "ah₄",
+                        "labat": "97",
+                        "char": "𒀝",
+                        "name": "AH₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ahuhab",
+                        "phoneticAcc": "ahuhab",
+                        "labat": "183",
+                        "char": "─",
+                        "name": "AHUHAB",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ai, aia",
+                        "phoneticAcc": "ai, aia",
+                        "labat": "314",
+                        "char": "─",
+                        "name": "AI / AIA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "ak, aka",
+                        "phoneticAcc": "ak, aka",
+                        "labat": "97",
+                        "char": "𒀝",
+                        "name": "AK / AKA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "aka₂",
+                        "phoneticAcc": "aka₂",
+                        "labat": "87",
+                        "char": "─",
+                        "name": "AKA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "aka₃",
+                        "phoneticAcc": "aka₃",
+                        "labat": "92",
+                        "char": "─",
+                        "name": "AKA₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "akani",
+                        "phoneticAcc": "akani",
+                        "labat": "145",
+                        "char": "─",
+                        "name": "AKANI",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "akar",
+                        "phoneticAcc": "akar",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "AKAR",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "akkil",
+                        "phoneticAcc": "akkil",
+                        "labat": "248",
+                        "char": "─",
+                        "name": "AKKIL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "akkil₂",
+                        "phoneticAcc": "akkil₂",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "AKKIL₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "aktum",
+                        "phoneticAcc": "aktum",
+                        "labat": "13",
+                        "char": "─",
+                        "name": "AKTUM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "al",
+                        "phoneticAcc": "al",
+                        "labat": "297",
+                        "char": "𒀠",
+                        "name": "AL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "al₂",
+                        "phoneticAcc": "ál",
+                        "labat": "322",
+                        "char": "─",
+                        "name": "AL₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "al₅",
+                        "phoneticAcc": "al₅",
+                        "labat": "221",
+                        "char": "─",
+                        "name": "AL₅",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "al₇",
+                        "phoneticAcc": "al₇",
+                        "labat": "317",
+                        "char": "─",
+                        "name": "AL₇",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alab",
+                        "phoneticAcc": "alab",
+                        "labat": "314",
+                        "char": "─",
+                        "name": "ALAB",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alad₂",
+                        "phoneticAcc": "alad₂",
+                        "labat": "358",
+                        "char": "─",
+                        "name": "ALAD₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alad₃",
+                        "phoneticAcc": "alad₃",
+                        "labat": "373",
+                        "char": "─",
+                        "name": "ALAD₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alal",
+                        "phoneticAcc": "alal",
+                        "labat": "341",
+                        "char": "─",
+                        "name": "ALAL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alal₂",
+                        "phoneticAcc": "alal₂",
+                        "labat": "347",
+                        "char": "─",
+                        "name": "ALAL₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alala",
+                        "phoneticAcc": "alala",
+                        "labat": "580",
+                        "char": "─",
+                        "name": "ALALA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 2",
+                        "phoneticSub": "alala₂",
+                        "phoneticAcc": "alala₂",
+                        "labat": "373",
+                        "char": "─",
+                        "name": "ALALA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alala₃",
+                        "phoneticAcc": "alala₃",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "ALALA₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alam",
+                        "phoneticAcc": "alam",
+                        "labat": "358",
+                        "char": "─",
+                        "name": "ALAM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alammuš",
+                        "phoneticAcc": "alammuš",
+                        "labat": "141",
+                        "char": "─",
+                        "name": "ALAMMUŠ",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alan",
+                        "phoneticAcc": "alan",
+                        "labat": "358",
+                        "char": "─",
+                        "name": "ALAN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "al'al",
+                        "phoneticAcc": "al'al",
+                        "labat": "228",
+                        "char": "─",
+                        "name": "AL'AL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "al'al₂",
+                        "phoneticAcc": "al'al₂",
+                        "labat": "105",
+                        "char": "─",
+                        "name": "AL'AL₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alim",
+                        "phoneticAcc": "alim",
+                        "labat": "421",
+                        "char": "𒀠𒅎",
+                        "name": "ALIM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alla",
+                        "phoneticAcc": "alla",
+                        "labat": "560",
+                        "char": "─",
+                        "name": "ALLA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "alu, ali, ala",
+                        "phoneticAcc": "alu, ali, ala",
+                        "labat": "38",
+                        "char": "─",
+                        "name": "ALU / ALI / ALA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am",
+                        "phoneticAcc": "am",
+                        "labat": "170",
+                        "char": "𒄠",
+                        "name": "AM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am₂",
+                        "phoneticAcc": "ám",
+                        "labat": "183",
+                        "char": "─",
+                        "name": "AM₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am₃",
+                        "phoneticAcc": "àm",
+                        "labat": "579",
+                        "char": "𒀀",
+                        "name": "AM₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am₄",
+                        "phoneticAcc": "am₄",
+                        "labat": "251",
+                        "char": "─",
+                        "name": "AM₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am₅",
+                        "phoneticAcc": "am₅",
+                        "labat": "271",
+                        "char": "─",
+                        "name": "AM₅",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "am₆",
+                        "phoneticAcc": "am₆",
+                        "labat": "13",
+                        "char": "─",
+                        "name": "AM₆",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ama",
+                        "phoneticAcc": "ama",
+                        "labat": "237",
+                        "char": "𒂼",
+                        "name": "AMA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ama₂",
+                        "phoneticAcc": "ama₂",
+                        "labat": "170",
+                        "char": "𒄠",
+                        "name": "AMA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ama₃",
+                        "phoneticAcc": "ama₃",
+                        "labat": "85",
+                        "char": "─",
+                        "name": "AMA₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ama₄",
+                        "phoneticAcc": "ama₄",
+                        "labat": "251",
+                        "char": "─",
+                        "name": "AMA₄",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ama₅",
+                        "phoneticAcc": "ama₅",
+                        "labat": "271",
+                        "char": "─",
+                        "name": "AMA₅",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amagi",
+                        "phoneticAcc": "amagi",
+                        "labat": "583",
+                        "char": "─",
+                        "name": "AMAGI",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amam",
+                        "phoneticAcc": "amam",
+                        "labat": "103b",
+                        "char": "─",
+                        "name": "AMAM",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amar",
+                        "phoneticAcc": "amar",
+                        "labat": "437",
+                        "char": "𒀫",
+                        "name": "AMAR",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amaš",
+                        "phoneticAcc": "amaš",
+                        "labat": "293",
+                        "char": "─",
+                        "name": "AMAŠ",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amat",
+                        "phoneticAcc": "amat",
+                        "labat": "558",
+                        "char": "─",
+                        "name": "AMAT",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ambar",
+                        "phoneticAcc": "ambar",
+                        "labat": "522",
+                        "char": "𒄠𒁀",
+                        "name": "AMBAR",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amedu",
+                        "phoneticAcc": "amedu",
+                        "labat": "237",
+                        "char": "─",
+                        "name": "AMEDU",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amma",
+                        "phoneticAcc": "amma",
+                        "labat": "366",
+                        "char": "─",
+                        "name": "AMMA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amme",
+                        "phoneticAcc": "amme",
+                        "labat": "51",
+                        "char": "─",
+                        "name": "AMME",
+                        "notes": "?"
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amna",
+                        "phoneticAcc": "amna",
+                        "labat": "381",
+                        "char": "─",
+                        "name": "AMNA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "amna₂",
+                        "phoneticAcc": "amna₂",
+                        "labat": "471",
+                        "char": "─",
+                        "name": "AMNA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "an",
+                        "phoneticAcc": "an",
+                        "labat": "13",
+                        "char": "𒀭",
+                        "name": "AN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ana",
+                        "phoneticAcc": "ana",
+                        "labat": "480",
+                        "char": "─",
+                        "name": "ANA",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ana₂",
+                        "phoneticAcc": "ana₂",
+                        "labat": "13",
+                        "char": "─",
+                        "name": "ANA₂",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ana₃",
+                        "phoneticAcc": "ana₃",
+                        "labat": "1",
+                        "char": "─",
+                        "name": "ANA₃",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "andul",
+                        "phoneticAcc": "andul",
+                        "labat": "329",
+                        "char": "─",
+                        "name": "ANDUL",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "anše",
+                        "phoneticAcc": "anše",
+                        "labat": "208",
+                        "char": "𒀲",
+                        "name": "ANŠE",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "anšu",
+                        "phoneticAcc": "anšu",
+                        "labat": "208",
+                        "char": "𒀲",
+                        "name": "ANŠU",
+                        "notes": "نفس رقم 208 anše"
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ap",
+                        "phoneticAcc": "ap",
+                        "labat": "128",
+                        "char": "𒀊",
+                        "name": "cf. ab",
+                        "notes": "راجع ab (رقم 128)"
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "apin",
+                        "phoneticAcc": "apin",
+                        "labat": "56",
+                        "char": "𒀳",
+                        "name": "APIN",
+                        "notes": ""
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "aq",
+                        "phoneticAcc": "aq",
+                        "labat": "97",
+                        "char": "𒀝",
+                        "name": "cf. ag",
+                        "notes": "راجع ag (رقم 97)"
+            },
+            {
+                        "column": "العمود 3",
+                        "phoneticSub": "ar",
+                        "phoneticAcc": "ar",
+                        "labat": "451",
+                        "char": "𒅈",
+                        "name": "AR",
+                        "notes": ""
+            }
+];
+
         let cuneiformDatabase = [];
         let isSignSearchInitialized = false;
         let activeHVal = 'any';
@@ -14351,34 +15489,21 @@
         let detailPageSource = 'search'; 
 
         function extractCuneiformSigns() {
-            const seen = new Set();
-            const list = [];
-            for (const catKey in DICTIONARY_DATA) {
-                const cat = DICTIONARY_DATA[catKey];
-                if (!cat.entries) continue;
-                cat.entries.forEach(entry => {
-                    if (!entry.sumerianReadings) return;
-                    entry.sumerianReadings.forEach(r => {
-                        if (!r.cuneiform) return;
-                        for (const char of r.cuneiform) {
-                            const cp = char.codePointAt(0);
-                            if (cp >= 0x12000 && cp <= 0x1247F) {
-                                if (!seen.has(char)) {
-                                    seen.add(char);
-                                    list.push({
-                                        char: char,
-                                        nameAr: entry.nameAr,
-                                        nameEn: entry.id.charAt(0).toUpperCase() + entry.id.slice(1).replace(/_/g, ' '),
-                                        id: entry.id,
-                                        cat: catKey
-                                    });
-                                }
-                            }
-                        }
-                    });
-                });
-            }
-            return list;
+            return LABAT_SIGNS_DATA.map((item, index) => {
+                return {
+                    char: item.char,
+                    nameAr: item.phoneticSub + " (" + item.name + ")",
+                    nameEn: item.phoneticAcc + " (" + item.name + ")",
+                    id: "labat_sign_" + index,
+                    cat: "labat_catalog",
+                    labat: item.labat,
+                    phoneticSub: item.phoneticSub,
+                    phoneticAcc: item.phoneticAcc,
+                    notes: item.notes,
+                    column: item.column,
+                    name: item.name
+                };
+            });
         }
 
         /* ===== SMART SIGN MATCHING ENGINE v2 ===== */
@@ -14402,7 +15527,7 @@
         }
 
         function _extractGrayscaleFeatures(sourceCanvas, w, h) {
-            const ctx = sourceCanvas.getContext('2d');
+            const ctx = sourceCanvas.getContext("2d");
             const imgData = ctx.getImageData(0, 0, w, h);
             const data = imgData.data;
             
@@ -14437,11 +15562,11 @@
             const cropH = maxY - minY + 1;
             
             // Resize to FEAT_SIZE x FEAT_SIZE preserving aspect ratio
-            const normCanvas = document.createElement('canvas');
+            const normCanvas = document.createElement("canvas");
             normCanvas.width = FEAT_SIZE;
             normCanvas.height = FEAT_SIZE;
-            const nCtx = normCanvas.getContext('2d');
-            nCtx.fillStyle = '#ffffff';
+            const nCtx = normCanvas.getContext("2d");
+            nCtx.fillStyle = "#ffffff";
             nCtx.fillRect(0, 0, FEAT_SIZE, FEAT_SIZE);
             
             const scale = Math.min((FEAT_SIZE - 2) / cropW, (FEAT_SIZE - 2) / cropH);
@@ -14452,7 +15577,7 @@
             
             nCtx.drawImage(sourceCanvas, minX, minY, cropW, cropH, dx, dy, dw, dh);
             
-            // Extract GRAYSCALE features (not binary!) with gentle smoothing
+            // Extract GRAYSCALE features
             const nImgData = nCtx.getImageData(0, 0, FEAT_SIZE, FEAT_SIZE);
             const nData = nImgData.data;
             const totalPixels = FEAT_SIZE * FEAT_SIZE;
@@ -14461,7 +15586,26 @@
                 const gray = (nData[i*4] + nData[i*4+1] + nData[i*4+2]) / 3;
                 rawFeatures[i] = 1.0 - (gray / 255.0);
             }
-            return _blurFeatures(rawFeatures, FEAT_SIZE);
+            
+            // Perform morphological dilation on rawFeatures to make thin user drawings align perfectly with thick fonts
+            const dilatedFeatures = new Float32Array(totalPixels);
+            for (let y = 0; y < FEAT_SIZE; y++) {
+                for (let x = 0; x < FEAT_SIZE; x++) {
+                    let maxVal = 0;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            const ny = y + dy, nx = x + dx;
+                            if (ny >= 0 && ny < FEAT_SIZE && nx >= 0 && nx < FEAT_SIZE) {
+                                const val = rawFeatures[ny * FEAT_SIZE + nx];
+                                if (val > maxVal) maxVal = val;
+                            }
+                        }
+                    }
+                    dilatedFeatures[y * FEAT_SIZE + x] = maxVal;
+                }
+            }
+            
+            return _blurFeatures(dilatedFeatures, FEAT_SIZE);
         }
 
         function _blurFeatures(features, size) {
@@ -14546,84 +15690,92 @@
                 }
             }
 
-            // 1. HORIZONTAL WEDGES (hWedges):
-            // Continuous horizontal ink run >= Math.max(12, dw2 * 0.26)
-            const minHSpan = Math.max(12, Math.floor(dw2 * 0.26));
-            const hBands = [];
+            const activeRows = new Set();
             for (let y = 0; y < S; y++) {
                 let maxRun = 0, curRun = 0;
                 for (let x = 0; x < S; x++) {
                     if (grid[y][x]) { curRun++; if (curRun > maxRun) maxRun = curRun; }
                     else curRun = 0;
                 }
-                if (maxRun >= minHSpan) {
-                    hBands.push(y);
+                if (maxRun >= 12) {
+                    for(let dy = -2; dy <= 2; dy++) {
+                        if (y+dy >= 0 && y+dy < S) activeRows.add(y+dy);
+                    }
                 }
             }
-            let hWedges = 0;
-            for (let i = 0; i < hBands.length; i++) {
-                if (i === 0 || hBands[i] - hBands[i-1] > 3) hWedges++;
+            const activeRowsList = Array.from(activeRows).sort((a,b) => a-b);
+            let hCount = 0;
+            let inBand = false;
+            for (let i = 0; i < activeRowsList.length; i++) {
+                if (!inBand) { hCount++; inBand = true; }
+                if (i === activeRowsList.length - 1 || activeRowsList[i+1] - activeRowsList[i] > 4) inBand = false;
             }
 
-            // 2. VERTICAL WEDGES (vWedges):
-            // Vertical runs (height >= Math.max(10, dh2 * 0.20)) clustered across columns
-            const minVSpan = Math.max(10, Math.floor(dh2 * 0.20));
-            const vRuns = [];
+            const activeCols = new Set();
             for (let x = 0; x < S; x++) {
-                let runStart = -1;
-                for (let y = 0; y <= S; y++) {
-                    if (y < S && grid[y][x]) {
-                        if (runStart === -1) runStart = y;
-                    } else {
-                        if (runStart !== -1) {
-                            const runLen = y - runStart;
-                            if (runLen >= minVSpan) {
-                                vRuns.push({ x, yStart: runStart, yEnd: y });
+                let maxRun = 0, curRun = 0;
+                for (let y = 0; y < S; y++) {
+                    if (grid[y][x]) { curRun++; if (curRun > maxRun) maxRun = curRun; }
+                    else curRun = 0;
+                }
+                if (maxRun >= 12) {
+                    for(let dx = -2; dx <= 2; dx++) {
+                        if (x+dx >= 0 && x+dx < S) activeCols.add(x+dx);
+                    }
+                }
+            }
+            const activeColsList = Array.from(activeCols).sort((a,b) => a-b);
+            let vCount = 0;
+            inBand = false;
+            for (let i = 0; i < activeColsList.length; i++) {
+                if (!inBand) { vCount++; inBand = true; }
+                if (i === activeColsList.length - 1 || activeColsList[i+1] - activeColsList[i] > 4) inBand = false;
+            }
+
+            const wGrid = Array(S).fill(0).map(() => new Uint8Array(S));
+            for (let y = 0; y < S; y++) {
+                for (let x = 0; x < S; x++) {
+                    if (grid[y][x] && !activeRows.has(y) && !activeCols.has(x)) {
+                        wGrid[y][x] = 1;
+                    }
+                }
+            }
+
+            const visited = Array(S).fill(0).map(() => new Uint8Array(S));
+            let aCount = 0;
+            for (let y = 0; y < S; y++) {
+                for (let x = 0; x < S; x++) {
+                    if (wGrid[y][x] && !visited[y][x]) {
+                        let size = 0;
+                        const queue = [{x, y}];
+                        visited[y][x] = 1;
+                        while (queue.length > 0) {
+                            const curr = queue.shift();
+                            size++;
+                            for (let dy = -1; dy <= 1; dy++) {
+                                for (let dx = -1; dx <= 1; dx++) {
+                                    const nx = curr.x + dx;
+                                    const ny = curr.y + dy;
+                                    if (nx >= 0 && nx < S && ny >= 0 && ny < S) {
+                                        if (wGrid[ny][nx] && !visited[ny][nx]) {
+                                            visited[ny][nx] = 1;
+                                            queue.push({x: nx, y: ny});
+                                        }
+                                    }
+                                }
                             }
-                            runStart = -1;
+                        }
+                        if (size >= 3) {
+                            aCount++;
                         }
                     }
                 }
             }
-            const vClusters = [];
-            vRuns.forEach(r => {
-                let foundCl = false;
-                for (let cl of vClusters) {
-                    if (Math.abs(r.x - cl.maxX) <= 4 && Math.min(r.yEnd, cl.maxY) - Math.max(r.yStart, cl.minY) >= 4) {
-                        cl.maxX = Math.max(cl.maxX, r.x);
-                        cl.minY = Math.min(cl.minY, r.yStart);
-                        cl.maxY = Math.max(cl.maxY, r.yEnd);
-                        foundCl = true;
-                        break;
-                    }
-                }
-                if (!foundCl) {
-                    vClusters.push({ minX: r.x, maxX: r.x, minY: r.yStart, maxY: r.yEnd });
-                }
-            });
-
-            // 3. ANGLE WEDGES (aWedges):
-            let aWedges = 0;
-            const diagLen = S * 2;
-            const d45 = new Float32Array(diagLen);
-            for (let y = 0; y < S; y++) {
-                for (let x = 0; x < S; x++) {
-                    if (grid[y][x]) d45[x + y]++;
-                }
-            }
-            let dPeaks = 0, inD = false;
-            for (let i = 0; i < diagLen; i++) {
-                if (d45[i] > S * 0.25 && !inD) { dPeaks++; inD = true; }
-                else if (d45[i] <= S * 0.25) inD = false;
-            }
-            if (dPeaks > (hWedges + vClusters.length)) {
-                aWedges = Math.min(4, dPeaks - (hWedges + vClusters.length));
-            }
 
             return {
-                h: Math.min(hWedges, 8),
-                v: Math.min(vClusters.length, 8),
-                a: Math.min(aWedges, 8)
+                h: Math.min(hCount, 8),
+                v: Math.min(vCount, 8),
+                a: Math.min(aCount, 8)
             };
         }
 
@@ -14632,35 +15784,42 @@
         function getSharedSignCanvas() {
             if (!_sharedSignCanvas) {
                 _sharedSignCanvas = document.createElement("canvas");
-                _sharedSignCanvas.width = 64;
-                _sharedSignCanvas.height = 64;
+                _sharedSignCanvas.width = 128;
+                _sharedSignCanvas.height = 128;
                 _sharedSignCtx = _sharedSignCanvas.getContext("2d");
             }
             return { canvas: _sharedSignCanvas, ctx: _sharedSignCtx };
         }
 
+        function _getActiveCuneiformFontName() {
+            const raw = getComputedStyle(document.documentElement).getPropertyValue("--cuneiform-font").trim();
+            // Extract first font name: "'Sumerian', serif" -> "Sumerian"
+            const match = raw.match(/['"]?([^'",]+)['"]?/);
+            return match ? match[1].trim() : "Sumerian";
+        }
+
         function analyzeSignWedgesFast(char) {
             const { canvas, ctx } = getSharedSignCanvas();
             ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, 64, 64);
+            ctx.fillRect(0, 0, 128, 128);
             ctx.fillStyle = "#000000";
-            ctx.font = "44px " + (getComputedStyle(document.documentElement).getPropertyValue("--cuneiform-font") || "Sumerian");
+            ctx.font = "52px " + _getActiveCuneiformFontName();
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(char, 32, 32);
+            ctx.fillText(char, 64, 64);
             return analyzeInputWedges(canvas);
         }
 
         function getSignFeaturesFast(char) {
             const { canvas, ctx } = getSharedSignCanvas();
             ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, 64, 64);
+            ctx.fillRect(0, 0, 128, 128);
             ctx.fillStyle = "#000000";
-            ctx.font = "44px " + (getComputedStyle(document.documentElement).getPropertyValue("--cuneiform-font") || "Sumerian");
+            ctx.font = "52px " + _getActiveCuneiformFontName();
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(char, 32, 32);
-            return _extractGrayscaleFeatures(canvas, 64, 64);
+            ctx.fillText(char, 64, 64);
+            return _extractGrayscaleFeatures(canvas, 128, 128);
         }
 
         function precomputeSignDatabase() {
@@ -14673,6 +15832,14 @@
                     wedges: analyzeSignWedgesFast(item.char)
                 };
             });
+        }
+
+        function onFontChanged() {
+            cuneiformDatabase = [];
+            precomputeSignDatabase();
+            if (typeof runCatalogSearch === 'function') {
+                runCatalogSearch();
+            }
         }
 
         function extractFeaturesFromCanvas(canvas) {
@@ -14737,6 +15904,7 @@
                 if (selected === '5+') return val >= 5 ? 0 : 5 - val;
                 return Math.abs(val - parseInt(selected));
             }
+
             const scored = cuneiformDatabase.map(item => {
                 const diffH = getDiff(item.wedges.h, hSelected);
                 const diffV = getDiff(item.wedges.v, vSelected);
@@ -14763,8 +15931,16 @@
         function searchByShape(userFeatures, sourceCanvas) {
             if (!userFeatures) return [];
             
-            // Structural analysis of user's drawing/image
-            const inputWedges = sourceCanvas ? analyzeInputWedges(sourceCanvas) : null;
+            // Count actual stamped wedges if present, otherwise fallback to image analysis
+            let stampedH = 0, stampedV = 0, stampedA = 0;
+            let hasStamps = false;
+            canvasObjects.forEach(obj => {
+                if (obj.type === 'horizontal') { stampedH++; hasStamps = true; }
+                else if (obj.type === 'vertical') { stampedV++; hasStamps = true; }
+                else if (obj.type === 'angle') { stampedA++; hasStamps = true; }
+            });
+
+            const inputWedges = hasStamps ? { h: stampedH, v: stampedV, a: stampedA } : (sourceCanvas ? analyzeInputWedges(sourceCanvas) : null);
             
             const results = cuneiformDatabase
                 .filter(item => item.features !== null)
@@ -14781,8 +15957,8 @@
                         structScore = Math.exp(-(hDiff * hDiff + vDiff * vDiff + aDiff * aDiff) / 3.0);
                     }
                     
-                    // Exact Visual Shape Matching via Shift-Tolerant NCC
-                    const score = visualScore;
+                    // Combine visual similarity and structural similarity
+                    const score = hasStamps ? (visualScore * 0.45 + structScore * 0.55) : (visualScore * 0.8 + structScore * 0.2);
                     
                     return { ...item, score, visualScore: Math.round(visualScore * 100), structScore: Math.round(structScore * 100) };
                 });
@@ -14792,15 +15968,159 @@
                 .slice(0, 24);
         }
 
+        let canvasObjects = [];
+        let activeCanvasTool = 'freehand'; // 'freehand' or 'select' (drag)
+        let draggedObject = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let currentPath = null;
+        let selectedObjectId = null;
+        let draggingRotation = false;
+
+        function redrawCanvas() {
+            const canvas = document.getElementById('drawSearchCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas to white background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw border
+            ctx.strokeStyle = 'rgba(196,155,48,0.15)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw all objects (freehand paths and wedges)
+            canvasObjects.forEach(obj => {
+                ctx.save();
+                ctx.translate(obj.x, obj.y);
+                ctx.rotate(obj.angle || 0);
+                
+                ctx.fillStyle = '#000000';
+                ctx.strokeStyle = '#000000';
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                if (obj.type === 'freehand') {
+                    // Freehand paths draw directly without rotation
+                    ctx.restore();
+                    ctx.save();
+                    if (obj.points.length >= 2) {
+                        for (let i = 0; i < obj.points.length - 1; i++) {
+                            const p1 = obj.points[i];
+                            const p2 = obj.points[i + 1];
+                            
+                            // Calculate tapered width
+                            let w_i = 6.5; // base width
+                            const N = obj.points.length;
+                            if (N > 1) {
+                                // Taper first 8 points (start of stroke)
+                                if (i < 8) {
+                                    w_i = 1.5 + (6.5 - 1.5) * (i / 8);
+                                }
+                                // Taper last 10 points (end of stroke)
+                                if (i > N - 11) {
+                                    const remaining = N - 1 - i;
+                                    w_i = 1.5 + (6.5 - 1.5) * (remaining / 10);
+                                }
+                            }
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.lineWidth = w_i;
+                            ctx.strokeStyle = '#000000';
+                            ctx.lineCap = 'round';
+                            ctx.lineJoin = 'round';
+                            ctx.stroke();
+                        }
+                    }
+                } else if (obj.type === 'horizontal') {
+                    const w = obj.w;
+                    const h = obj.h;
+                    
+                    // Centered concave head
+                    ctx.beginPath();
+                    ctx.moveTo(-w/2, -h/2);
+                    ctx.quadraticCurveTo(-w/2 + h * 0.25, 0, -w/2, h/2);
+                    ctx.quadraticCurveTo(-w/2 + h * 0.6, h * 0.4, -w/2 + h * 1.2, 0);
+                    ctx.quadraticCurveTo(-w/2 + h * 0.6, -h * 0.4, -w/2, -h/2);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Centered tapering tail
+                    ctx.beginPath();
+                    ctx.moveTo(-w/2 + h * 0.8, -h * 0.15);
+                    ctx.quadraticCurveTo(0, -h * 0.05, w/2, -h * 0.05);
+                    ctx.lineTo(w/2, h * 0.05);
+                    ctx.quadraticCurveTo(0, h * 0.05, -w/2 + h * 0.8, h * 0.15);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'vertical') {
+                    const w = obj.w;
+                    const h = obj.h;
+                    
+                    // Centered concave head pointing down
+                    ctx.beginPath();
+                    ctx.moveTo(-w/2, -h/2);
+                    ctx.quadraticCurveTo(0, -h/2 + w * 0.25, w/2, -h/2);
+                    ctx.quadraticCurveTo(w * 0.4, -h/2 + w * 0.6, 0, -h/2 + w * 1.2);
+                    ctx.quadraticCurveTo(-w * 0.4, -h/2 + w * 0.6, -w/2, -h/2);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Centered tapering tail down
+                    ctx.beginPath();
+                    ctx.moveTo(-w * 0.15, -h/2 + w * 0.8);
+                    ctx.quadraticCurveTo(-w * 0.05, 0, -w * 0.05, h/2);
+                    ctx.lineTo(w * 0.05, h/2);
+                    ctx.quadraticCurveTo(w * 0.05, 0, w * 0.15, -h/2 + w * 0.8);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'angle') {
+                    const w = obj.w;
+                    const h = obj.h;
+                    
+                    // Centered angle wedge curved triangle hook
+                    ctx.beginPath();
+                    ctx.moveTo(-w/2, -h/2);
+                    ctx.quadraticCurveTo(0, -h/2 - h * 0.05, w/2, -h/2 - h * 0.2);
+                    ctx.quadraticCurveTo(w * 0.1, h * 0.1, -w/2 + w * 0.3, h/2);
+                    ctx.quadraticCurveTo(-w/2 + w * 0.1 - w * 0.2, h * 0.1, -w/2, -h/2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                // Draw selection highlight & rotation handle
+                if (obj.type !== 'freehand' && obj.id === selectedObjectId) {
+                    ctx.strokeStyle = 'var(--accent)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeRect(-obj.w/2 - 6, -obj.h/2 - 6, obj.w + 12, obj.h + 12);
+                    ctx.setLineDash([]);
+                    
+                    // Stem & circle handle
+                    ctx.beginPath();
+                    ctx.moveTo(0, -obj.h/2 - 6);
+                    ctx.lineTo(0, -obj.h/2 - 25);
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = 'var(--accent)';
+                    ctx.beginPath();
+                    ctx.arc(0, -obj.h/2 - 25, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            });
+        }
+
         function initDrawingCanvas() {
             const canvas = document.getElementById('drawSearchCanvas');
             if (!canvas) return;
-            searchCanvasCtx = canvas.getContext('2d');
-            searchCanvasCtx.lineWidth = 6;
-            searchCanvasCtx.lineCap = 'round';
-            searchCanvasCtx.lineJoin = 'round';
-            searchCanvasCtx.strokeStyle = '#000000';
             
+            searchCanvasCtx = canvas.getContext('2d');
             clearDrawingCanvas();
             
             function getCanvasCoords(e) {
@@ -14813,40 +16133,148 @@
                 };
             }
             
-            function startDrawing(e) {
-                isDrawingOnSearchCanvas = true;
+            function checkRotationHandleHit(px, py) {
+                if (!selectedObjectId) return null;
+                const obj = canvasObjects.find(o => o.id === selectedObjectId);
+                if (!obj || obj.type === 'freehand') return null;
+                
+                const angle = obj.angle || 0;
+                const lx = 0;
+                const ly = -obj.h/2 - 25;
+                const hx = obj.x + lx * Math.cos(angle) - ly * Math.sin(angle);
+                const hy = obj.y + lx * Math.sin(angle) + ly * Math.cos(angle);
+                
+                const dist = Math.hypot(px - hx, py - hy);
+                if (dist < 15) return obj;
+                return null;
+            }
+
+            function findHitWedge(px, py) {
+                for (let i = canvasObjects.length - 1; i >= 0; i--) {
+                    const obj = canvasObjects[i];
+                    if (obj.type === 'freehand') continue;
+                    
+                    const angle = obj.angle || 0;
+                    const dx = px - obj.x;
+                    const dy = py - obj.y;
+                    const lx = dx * Math.cos(-angle) - dy * Math.sin(-angle);
+                    const ly = dx * Math.sin(-angle) + dy * Math.cos(-angle);
+                    
+                    const pad = 12;
+                    if (lx >= -obj.w/2 - pad && lx <= obj.w/2 + pad && ly >= -obj.h/2 - pad && ly <= obj.h/2 + pad) {
+                        return obj;
+                    }
+                }
+                return null;
+            }
+
+            function handleCanvasDown(e) {
                 const coords = getCanvasCoords(e);
-                searchCanvasCtx.beginPath();
-                searchCanvasCtx.moveTo(coords.x, coords.y);
+                
+                const rotHit = checkRotationHandleHit(coords.x, coords.y);
+                if (rotHit) {
+                    draggingRotation = true;
+                    draggedObject = rotHit;
+                    return;
+                }
+                
+                const hit = findHitWedge(coords.x, coords.y);
+                if (hit) {
+                    selectedObjectId = hit.id;
+                    draggedObject = hit;
+                    dragOffsetX = coords.x - hit.x;
+                    dragOffsetY = coords.y - hit.y;
+                    redrawCanvas();
+                } else {
+                    selectedObjectId = null;
+                    if (activeCanvasTool === 'freehand') {
+                        isDrawingOnSearchCanvas = true;
+                        currentPath = {
+                            id: Date.now() + "_" + Math.random(),
+                            type: 'freehand',
+                            points: [{ x: coords.x, y: coords.y }]
+                        };
+                        canvasObjects.push(currentPath);
+                    }
+                    redrawCanvas();
+                }
             }
             
-            function draw(e) {
-                if (!isDrawingOnSearchCanvas) return;
-                if (e.cancelable) e.preventDefault();
+            function handleCanvasMove(e) {
                 const coords = getCanvasCoords(e);
-                searchCanvasCtx.lineTo(coords.x, coords.y);
-                searchCanvasCtx.stroke();
+                
+                if (draggingRotation && draggedObject) {
+                    if (e.cancelable) e.preventDefault();
+                    const angle = Math.atan2(coords.x - draggedObject.x, draggedObject.y - coords.y);
+                    draggedObject.angle = angle;
+                    redrawCanvas();
+                } else if (draggedObject) {
+                    if (e.cancelable) e.preventDefault();
+                    draggedObject.x = coords.x - dragOffsetX;
+                    draggedObject.y = coords.y - dragOffsetY;
+                    redrawCanvas();
+                } else if (isDrawingOnSearchCanvas && currentPath) {
+                    if (e.cancelable) e.preventDefault();
+                    
+                    // Smooth coordinates to filter hand jitter/shivers
+                    const lastPt = currentPath.points[currentPath.points.length - 1];
+                    const alpha = 0.35; // smoothing weight
+                    const smoothedX = lastPt.x + (coords.x - lastPt.x) * alpha;
+                    const smoothedY = lastPt.y + (coords.y - lastPt.y) * alpha;
+                    
+                    currentPath.points.push({ x: smoothedX, y: smoothedY });
+                    redrawCanvas();
+                }
             }
             
-            function stopDrawing() {
-                isDrawingOnSearchCanvas = false;
+            function handleCanvasUp() {
+                if (draggingRotation) {
+                    draggingRotation = false;
+                    draggedObject = null;
+                    runDrawSearch(true);
+                } else if (draggedObject) {
+                    const bounds = 40;
+                    if (draggedObject.x < -bounds || draggedObject.x > canvas.width + bounds || 
+                        draggedObject.y < -bounds || draggedObject.y > canvas.height + bounds) {
+                        canvasObjects = canvasObjects.filter(o => o.id !== draggedObject.id);
+                        selectedObjectId = null;
+                        redrawCanvas();
+                    }
+                    draggedObject = null;
+                    runDrawSearch(true);
+                }
+                if (isDrawingOnSearchCanvas) {
+                    isDrawingOnSearchCanvas = false;
+                    currentPath = null;
+                    runDrawSearch(true);
+                }
             }
             
-            canvas.addEventListener('mousedown', startDrawing);
-            canvas.addEventListener('mousemove', draw);
-            canvas.addEventListener('mouseup', stopDrawing);
-            canvas.addEventListener('mouseout', stopDrawing);
+            canvas.addEventListener('mousedown', handleCanvasDown);
+            canvas.addEventListener('mousemove', handleCanvasMove);
+            canvas.addEventListener('mouseup', handleCanvasUp);
+            canvas.addEventListener('mouseout', handleCanvasUp);
             
-            canvas.addEventListener('touchstart', startDrawing, { passive: false });
-            canvas.addEventListener('touchmove', draw, { passive: false });
-            canvas.addEventListener('touchend', stopDrawing);
+            canvas.addEventListener('touchstart', handleCanvasDown, { passive: false });
+            canvas.addEventListener('touchmove', handleCanvasMove, { passive: false });
+            canvas.addEventListener('touchend', handleCanvasUp);
+            
+            canvas.addEventListener('dblclick', (e) => {
+                const coords = getCanvasCoords(e);
+                const hit = findHitWedge(coords.x, coords.y);
+                if (hit) {
+                    canvasObjects = canvasObjects.filter(o => o.id !== hit.id);
+                    selectedObjectId = null;
+                    redrawCanvas();
+                    runDrawSearch(true);
+                }
+            });
         }
 
         function clearDrawingCanvas() {
-            const canvas = document.getElementById('drawSearchCanvas');
-            if (!canvas || !searchCanvasCtx) return;
-            searchCanvasCtx.fillStyle = '#ffffff';
-            searchCanvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+            canvasObjects = [];
+            selectedObjectId = null;
+            redrawCanvas();
         }
 
         function handleImageUpload(e) {
@@ -14896,6 +16324,7 @@
                     btn.classList.add("active");
                     const fontName = btn.dataset.font;
                     document.documentElement.style.setProperty("--cuneiform-font", "'" + fontName + "', serif");
+                    if (typeof onFontChanged === 'function') onFontChanged();
                     
                     const fontItems = document.getElementById("fontItems");
                     if (fontItems) {
@@ -14908,26 +16337,157 @@
         }
 
         function initWedgesSelectors() {
-            const setupGroup = (containerId, callback) => {
-                const container = document.getElementById(containerId);
-                if (!container) return;
-                container.querySelectorAll('.opt-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        container.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        callback(btn.dataset.val);
-                    });
-                });
-            };
-            
-            setupGroup('optHorizontal', val => { activeHVal = val; runWedgesSearch(); });
-            setupGroup('optVertical', val => { activeVVal = val; runWedgesSearch(); });
-            setupGroup('optAngles', val => { activeAVal = val; runWedgesSearch(); });
+            // Wedges selectors removed - replaced with catalog search
         }
 
-        function runWedgesSearch() {
-            const results = searchByWedges(activeHVal, activeVVal, activeAVal);
+        function runCatalogSearch() {
+            const query = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+            let results = cuneiformDatabase;
+            if (query) {
+                results = cuneiformDatabase.filter(item => {
+                    return (
+                        String(item.labat).toLowerCase().includes(query) ||
+                        item.char.includes(query) ||
+                        String(item.phoneticSub).toLowerCase().includes(query) ||
+                        String(item.phoneticAcc).toLowerCase().includes(query) ||
+                        String(item.name).toLowerCase().includes(query) ||
+                        String(item.notes).toLowerCase().includes(query)
+                    );
+                });
+            }
             renderSignResults(results, false);
+        }
+
+        function getEntriesByLabatNumber(labatNumber) {
+            const matches = [];
+            const targetNum = String(labatNumber).trim();
+            if (!targetNum) return matches;
+            
+            for (const catKey in DICTIONARY_DATA) {
+                const cat = DICTIONARY_DATA[catKey];
+                if (!cat.entries) continue;
+                
+                cat.entries.forEach(entry => {
+                    if (!entry.sumerianReadings) return;
+                    
+                    const matchingReadings = entry.sumerianReadings.filter(r => {
+                        if (r.labat === undefined || r.labat === null) return false;
+                        const tokens = String(r.labat).split(/[\s,/\-]+/).map(t => t.trim());
+                        return tokens.includes(targetNum);
+                    });
+                    
+                    if (matchingReadings.length > 0) {
+                        matches.push({
+                            entry: entry,
+                            categoryName: cat.nameAr,
+                            categoryKey: catKey,
+                            readings: matchingReadings
+                        });
+                    }
+                });
+            }
+            return matches;
+        }
+
+        function highlightCuneiformSign(cuneiText, signChar) {
+            if (!cuneiText || !signChar) return cuneiText;
+            return cuneiText.replaceAll(signChar, `<span style="color: var(--accent); font-weight: bold; background: rgba(196,155,48,0.12); padding: 2px 4px; border-radius: 4px; font-size: 1.25rem;">${signChar}</span>`);
+        }
+
+        function openSignDetailModalByLabat(labatNum) {
+            const cleanNum = String(labatNum).trim();
+            if (!cleanNum) return;
+            
+            const signObj = LABAT_SIGNS_DATA.find(s => String(s.labat).trim() === cleanNum);
+            
+            if (signObj) {
+                openSignDetailModal(signObj);
+            } else {
+                const fallbackSign = {
+                    char: '❔',
+                    labat: cleanNum,
+                    phoneticSub: 'Unknown',
+                    name: 'Unknown',
+                    notes: 'Sign not in Labat page 249 index.'
+                };
+                openSignDetailModal(fallbackSign);
+            }
+        }
+
+        function openSignDetailModal(res) {
+            const modal = document.getElementById('signDetailModal');
+            if (!modal) return;
+            
+            document.getElementById('signDetailChar').textContent = res.char;
+            document.getElementById('signDetailChar').style.fontFamily = 'var(--cuneiform-font), serif';
+            document.getElementById('signDetailLabat').textContent = (currentLang === 'ar' ? 'رقم لابات: ' : 'Labat No: ') + res.labat;
+            document.getElementById('signDetailNames').textContent = (currentLang === 'ar' ? 'القيمة الصوتية: ' : 'Phonetic: ') + res.phoneticSub + " (" + res.name + ")";
+            document.getElementById('signDetailNotes').textContent = res.notes ? ((currentLang === 'ar' ? 'ملاحظات: ' : 'Notes: ') + res.notes) : '';
+            
+            const listContainer = document.getElementById('signDetailMatchesList');
+            listContainer.innerHTML = '';
+            
+            const matches = getEntriesByLabatNumber(res.labat);
+            
+            if (matches.length === 0) {
+                listContainer.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 20px;" data-i18n="no_associated_entries">لا توجد مفردات مرتبطة بهذه العلامة حالياً</div>`;
+                applyLanguage();
+                modal.style.display = 'flex';
+                return;
+            }
+            
+            const grouped = {};
+            matches.forEach(m => {
+                if (!grouped[m.categoryName]) grouped[m.categoryName] = [];
+                grouped[m.categoryName].push(m);
+            });
+            
+            for (const catName in grouped) {
+                const catHeader = document.createElement('div');
+                catHeader.style.cssText = 'font-weight: bold; color: var(--accent); margin-top: 10px; margin-bottom: 5px; font-size: 0.95rem; border-bottom: 1px dashed var(--border); padding-bottom: 4px;';
+                catHeader.textContent = catName;
+                listContainer.appendChild(catHeader);
+                
+                grouped[catName].forEach(m => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s; gap: 10px; margin-bottom: 6px;';
+                    row.addEventListener('mouseover', () => row.style.background = 'var(--accent-light)');
+                    row.addEventListener('mouseout', () => row.style.background = 'var(--bg)');
+                    
+                    row.addEventListener('click', () => {
+                        modal.style.display = 'none';
+                        detailPageSource = 'signSearch';
+                        showDetail(m.entry.id, m.categoryKey);
+                        showPage('searchPage');
+                        document.getElementById('searchContainer').classList.remove('centered');
+                        document.getElementById('entryDetail').style.display = 'block';
+                        document.getElementById('searchResults').style.display = 'none';
+                        document.getElementById('backBtn').style.display = 'flex';
+                    });
+                    
+                    const sumerianStr = m.readings.map(r => {
+                        const highlighted = highlightCuneiformSign(r.cuneiform, res.char);
+                        return `${r.sumerian} (${highlighted})`;
+                    }).join(' | ');
+                    
+                    const leftCol = document.createElement('div');
+                    leftCol.style.cssText = 'display: flex; flex-direction: column; gap: 2px; text-align: right; flex: 1;';
+                    leftCol.innerHTML = `
+                        <div style="font-weight: 600; color: var(--text);">${m.entry.nameAkk || m.entry.nameAr}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">${m.entry.nameAr}</div>
+                    `;
+                    
+                    const rightCol = document.createElement('div');
+                    rightCol.style.cssText = 'font-size: 0.95rem; color: var(--text); text-align: left; max-width: 55%; font-family: var(--cuneiform-font), serif;';
+                    rightCol.innerHTML = sumerianStr;
+                    
+                    row.appendChild(leftCol);
+                    row.appendChild(rightCol);
+                    listContainer.appendChild(row);
+                });
+            }
+            
+            modal.style.display = 'flex';
         }
 
         function renderSignResults(results, showScores) {
@@ -14960,24 +16520,18 @@
                     }
                 }
                 
-                const wedgesHTML = `<div class="sign-card-wedges">H:${res.wedges.h} V:${res.wedges.v} A:${res.wedges.a}</div>`;
+                const labatHTML = `<div class="sign-card-score" style="background: var(--accent-light); color: var(--accent); font-weight: bold; border-radius: 12px; font-size: 0.85rem; padding: 4px 8px; margin-top: 6px; display: inline-block;">Labat ${res.labat}</div>`;
                 
                 card.innerHTML = `
                     <div class="sign-card-cunei">${res.char}</div>
-                    <div class="sign-card-name lang-ar">${res.nameAr}</div>
-                    <div class="sign-card-name lang-en">${res.nameEn}</div>
+                    <div class="sign-card-name" style="font-weight: 600; color: var(--text);">${res.phoneticSub || res.nameAr}</div>
+                    <div class="sign-card-name" style="font-size: 0.85rem; color: var(--text-secondary);">${res.name || res.nameEn}</div>
                     ${scoreHTML}
-                    ${wedgesHTML}
+                    ${labatHTML}
                 `;
                 
                 card.addEventListener('click', () => {
-                    detailPageSource = 'signSearch';
-                    showDetail(res.id, res.cat);
-                    showPage('searchPage');
-                    document.getElementById('searchContainer').classList.remove('centered');
-                    document.getElementById('entryDetail').style.display = 'block';
-                    document.getElementById('searchResults').style.display = 'none';
-                    document.getElementById('backBtn').style.display = 'flex';
+                    openSignDetailModal(res);
                 });
                 
                 grid.appendChild(card);
@@ -14986,11 +16540,15 @@
             applyLanguage();
         }
 
-        function runDrawSearch() {
+        function runDrawSearch(isAuto = false) {
             const canvas = document.getElementById('drawSearchCanvas');
             const features = extractFeaturesFromCanvas(canvas);
             if (!features) {
-                alert(currentLang === 'ar' ? 'يرجى رسم علامة أولاً قبل البحث.' : 'Please draw a sign first before searching.');
+                if (!isAuto) {
+                    alert(currentLang === 'ar' ? 'يرجى رسم علامة أولاً قبل البحث.' : 'Please draw a sign first before searching.');
+                } else {
+                    renderSignResults([], false);
+                }
                 return;
             }
             const detectedWedges = analyzeInputWedges(canvas);
@@ -15037,9 +16595,9 @@
                     const mode = btn.dataset.mode;
                     document.querySelectorAll('.search-mode-section').forEach(sec => sec.classList.remove('active'));
                     
-                    if (mode === 'wedges') {
-                        document.getElementById('modeWedgesSection').classList.add('active');
-                        runWedgesSearch();
+                    if (mode === 'catalog') {
+                        document.getElementById('modeCatalogSection').classList.add('active');
+                        runCatalogSearch();
                     } else if (mode === 'image') {
                         document.getElementById('modeImageSection').classList.add('active');
                         const canvas = document.getElementById('imageAnalysisCanvas');
@@ -15063,6 +16621,20 @@
             initWedgesSelectors();
             initDrawingCanvas();
             
+            const catalogInput = document.getElementById('catalogSearchInput');
+            if (catalogInput) {
+                catalogInput.addEventListener('input', runCatalogSearch);
+            }
+
+            const modal = document.getElementById('signDetailModal');
+            const closeBtn = document.getElementById('closeSignDetailModal');
+            if (modal && closeBtn) {
+                closeBtn.addEventListener('click', () => modal.style.display = 'none');
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.style.display = 'none';
+                });
+            }
+
             const dropzone = document.getElementById('uploadDropzone');
             const fileInput = document.getElementById('imageUploadInput');
             if (dropzone && fileInput) {
@@ -15090,17 +16662,156 @@
                 });
             }
             
+            const btnModeDrawFree = document.getElementById('btnModeDrawFree');
+            if (btnModeDrawFree) {
+                btnModeDrawFree.addEventListener('click', () => {
+                    activeCanvasTool = 'freehand';
+                    document.querySelectorAll('.canvas-controls .size-btn').forEach(btn => {
+                        if (btn.id !== 'btnSearchDrawing') {
+                            btn.style.background = 'var(--bg)';
+                            btn.style.color = 'var(--text)';
+                            btn.style.borderColor = 'var(--border)';
+                        }
+                    });
+                    btnModeDrawFree.style.background = 'var(--accent)';
+                    btnModeDrawFree.style.color = 'white';
+                    btnModeDrawFree.style.borderColor = 'var(--accent)';
+                });
+            }
+
+            const btnAddWedgeH = document.getElementById('btnAddWedgeH');
+            if (btnAddWedgeH) {
+                btnAddWedgeH.addEventListener('click', () => {
+                    activeCanvasTool = 'select';
+                    document.querySelectorAll('.canvas-controls .size-btn').forEach(btn => {
+                        if (btn.id !== 'btnSearchDrawing') {
+                            btn.style.background = 'var(--bg)';
+                            btn.style.color = 'var(--text)';
+                            btn.style.borderColor = 'var(--border)';
+                        }
+                    });
+                    btnAddWedgeH.style.background = 'var(--accent)';
+                    btnAddWedgeH.style.color = 'white';
+                    btnAddWedgeH.style.borderColor = 'var(--accent)';
+
+                    canvasObjects.push({
+                        id: Date.now() + "_" + Math.random(),
+                        type: 'horizontal',
+                        x: 160,
+                        y: 200,
+                        w: 80,
+                        h: 24
+                    });
+                    redrawCanvas();
+                    runDrawSearch(true);
+                });
+            }
+
+            const btnAddWedgeV = document.getElementById('btnAddWedgeV');
+            if (btnAddWedgeV) {
+                btnAddWedgeV.addEventListener('click', () => {
+                    activeCanvasTool = 'select';
+                    document.querySelectorAll('.canvas-controls .size-btn').forEach(btn => {
+                        if (btn.id !== 'btnSearchDrawing') {
+                            btn.style.background = 'var(--bg)';
+                            btn.style.color = 'var(--text)';
+                            btn.style.borderColor = 'var(--border)';
+                        }
+                    });
+                    btnAddWedgeV.style.background = 'var(--accent)';
+                    btnAddWedgeV.style.color = 'white';
+                    btnAddWedgeV.style.borderColor = 'var(--accent)';
+
+                    canvasObjects.push({
+                        id: Date.now() + "_" + Math.random(),
+                        type: 'vertical',
+                        x: 200,
+                        y: 160,
+                        w: 24,
+                        h: 80
+                    });
+                    redrawCanvas();
+                    runDrawSearch(true);
+                });
+            }
+
+            const btnAddWedgeA = document.getElementById('btnAddWedgeA');
+            if (btnAddWedgeA) {
+                btnAddWedgeA.addEventListener('click', () => {
+                    activeCanvasTool = 'select';
+                    document.querySelectorAll('.canvas-controls .size-btn').forEach(btn => {
+                        if (btn.id !== 'btnSearchDrawing') {
+                            btn.style.background = 'var(--bg)';
+                            btn.style.color = 'var(--text)';
+                            btn.style.borderColor = 'var(--border)';
+                        }
+                    });
+                    btnAddWedgeA.style.background = 'var(--accent)';
+                    btnAddWedgeA.style.color = 'white';
+                    btnAddWedgeA.style.borderColor = 'var(--accent)';
+
+                    canvasObjects.push({
+                        id: Date.now() + "_" + Math.random(),
+                        type: 'angle',
+                        x: 180,
+                        y: 180,
+                        w: 40,
+                        h: 40
+                    });
+                    redrawCanvas();
+                    runDrawSearch(true);
+                });
+            }
+
+            const btnRotateWedge = document.getElementById('btnRotateWedge');
+            if (btnRotateWedge) {
+                btnRotateWedge.addEventListener('click', () => {
+                    if (selectedObjectId) {
+                        const obj = canvasObjects.find(o => o.id === selectedObjectId);
+                        if (obj && obj.type !== 'freehand') {
+                            obj.angle = (obj.angle || 0) + (Math.PI / 4); // Rotate by 45 degrees
+                            redrawCanvas();
+                            runDrawSearch(true);
+                        }
+                    }
+                });
+            }
+
+            const btnUndoCanvas = document.getElementById('btnUndoCanvas');
+            if (btnUndoCanvas) {
+                btnUndoCanvas.addEventListener('click', () => {
+                    if (canvasObjects.length > 0) {
+                        canvasObjects.pop();
+                        redrawCanvas();
+                        runDrawSearch(true);
+                    }
+                });
+            }
+            
             const btnClear = document.getElementById('btnClearCanvas');
             if (btnClear) {
                 btnClear.addEventListener('click', () => {
                     clearDrawingCanvas();
                     renderSignResults([], false);
+                    document.querySelectorAll('.canvas-controls .size-btn').forEach(btn => {
+                        if (btn.id !== 'btnSearchDrawing') {
+                            btn.style.background = 'var(--bg)';
+                            btn.style.color = 'var(--text)';
+                            btn.style.borderColor = 'var(--border)';
+                        }
+                    });
+                    if (btnModeDrawFree) {
+                        btnModeDrawFree.style.background = 'var(--accent)';
+                        btnModeDrawFree.style.color = 'white';
+                        btnModeDrawFree.style.borderColor = 'var(--accent)';
+                    }
+                    activeCanvasTool = 'freehand';
                 });
             }
             
             const btnSearchDrawing = document.getElementById('btnSearchDrawing');
             if (btnSearchDrawing) {
-                btnSearchDrawing.addEventListener('click', runDrawSearch);
+                btnSearchDrawing.addEventListener('click', () => runDrawSearch(false));
             }
             
             const btnAnalyzeImage = document.getElementById('btnAnalyzeImage');
@@ -15111,28 +16822,251 @@
             initSignSearchModes();
             
             const runInitialDatabasePrecomputation = () => {
+                cuneiformDatabase = [];
                 precomputeSignDatabase();
-                runWedgesSearch();
+                runCatalogSearch();
             };
 
+            // Load ALL 3 cuneiform fonts before computing wedge database
             if (typeof FontFace !== 'undefined') {
-                const font = new FontFace('Assyrian', 'url(Assyrian.ttf)');
-                document.fonts.add(font);
-                font.load().then(runInitialDatabasePrecomputation).catch(err => {
-                    console.error("Font loading error:", err);
-                    runInitialDatabasePrecomputation();
-                });
+                const fontSumerian = new FontFace('Sumerian', 'url(Sumerian.ttf)');
+                const fontBabylonian = new FontFace('Babylonian', 'url(Babylonian.ttf)');
+                const fontAssyrian = new FontFace('Assyrian', 'url(Assyrian.ttf)');
+                document.fonts.add(fontSumerian);
+                document.fonts.add(fontBabylonian);
+                document.fonts.add(fontAssyrian);
+                Promise.all([fontSumerian.load(), fontBabylonian.load(), fontAssyrian.load()])
+                    .then(runInitialDatabasePrecomputation)
+                    .catch(err => {
+                        console.error("Font loading error:", err);
+                        // Fallback: wait for whatever fonts loaded
+                        document.fonts.ready.then(runInitialDatabasePrecomputation);
+                    });
             } else {
-                setTimeout(runInitialDatabasePrecomputation, 600);
+                setTimeout(runInitialDatabasePrecomputation, 1500);
             }
             
             isSignSearchInitialized = true;
         }
 
-        
+        /* ===================================================
+           SWIPE BACK GESTURE (MOBILE FRIENDLY)
+           =================================================== */
+        function initSwipeBackGesture() {
+            let startX = 0;
+            let startY = 0;
+            let currentX = 0;
+            let currentY = 0;
+            let dragActive = false;
+            let direction = 'ltr'; // 'ltr' or 'rtl'
+            
+            const edgeThreshold = 30; // pixels from the edge to trigger
+            const minSwipeDistance = 75; // pixels to swipe to trigger action
+
+            function canGoBack() {
+                // 1. Check if settings panel is open
+                const settingsPanel = document.getElementById('settingsPanel');
+                if (settingsPanel && settingsPanel.classList.contains('open')) return true;
+
+                // 2. Check if image modal is open
+                const imgModal = document.getElementById('imgModal');
+                if (imgModal && imgModal.style.display === 'block') return true;
+
+                // 3. Check if backBtn is visible
+                const backBtn = document.getElementById('backBtn');
+                if (backBtn && backBtn.style.display !== 'none') return true;
+
+                return false;
+            }
+
+            function handleBackNavigation() {
+                // 1. Close settings panel
+                const settingsPanel = document.getElementById('settingsPanel');
+                if (settingsPanel && settingsPanel.classList.contains('open')) {
+                    const overlay = document.getElementById('settingsOverlay');
+                    if (overlay) {
+                        settingsPanel.classList.remove('open');
+                        overlay.classList.remove('open');
+                    }
+                    return true;
+                }
+
+                // 2. Close image modal
+                const imgModal = document.getElementById('imgModal');
+                if (imgModal && imgModal.style.display === 'block') {
+                    if (typeof closeImgModal === 'function') {
+                        closeImgModal();
+                    } else {
+                        imgModal.style.display = 'none';
+                        const container = document.getElementById('sourceImgContainer');
+                        if (container) container.innerHTML = '';
+                    }
+                    return true;
+                }
+
+                // 3. Click backBtn
+                const backBtn = document.getElementById('backBtn');
+                if (backBtn && backBtn.style.display !== 'none') {
+                    backBtn.click();
+                    return true;
+                }
+
+                return false;
+            }
+
+            function startSwipeDrag(clientX, clientY) {
+                if (!canGoBack()) return false;
+
+                const deviceLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+                direction = deviceLang.startsWith('ar') ? 'rtl' : 'ltr';
+
+                // Check edge threshold
+                if (direction === 'ltr') {
+                    if (clientX > edgeThreshold + 5) return false;
+                } else {
+                    if (clientX < window.innerWidth - (edgeThreshold + 5)) return false;
+                }
+
+                startX = clientX;
+                startY = clientY;
+                currentX = startX;
+                currentY = startY;
+                dragActive = true;
+                return true;
+            }
+
+            function moveSwipeDrag(clientX, clientY) {
+                if (!dragActive) return;
+                currentX = clientX;
+                currentY = clientY;
+
+                const deltaX = direction === 'ltr' ? (currentX - startX) : (startX - currentX);
+                const deltaY = Math.abs(currentY - startY);
+
+                // Cancel if they scroll vertically too much
+                if (deltaY > Math.abs(deltaX) * 0.7 && deltaX < minSwipeDistance) {
+                    dragActive = false;
+                }
+            }
+
+            function endSwipeDrag() {
+                if (!dragActive) return;
+                dragActive = false;
+
+                const deltaX = direction === 'ltr' ? (currentX - startX) : (startX - currentX);
+
+                if (deltaX >= minSwipeDistance) {
+                    handleBackNavigation();
+                }
+            }
+
+            // --- Touch Listeners ---
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 1) return;
+                if (e.target.closest('.leaflet-container') || e.target.closest('#drawSearchCanvas') || e.target.closest('#imageAnalysisCanvas')) {
+                    return;
+                }
+                startSwipeDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!dragActive) return;
+                moveSwipeDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                if (dragActive) endSwipeDrag();
+            });
+
+            // --- Mouse Listeners ---
+            window.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                if (e.target.closest('.leaflet-container') || e.target.closest('#drawSearchCanvas') || e.target.closest('#imageAnalysisCanvas') ||
+                    e.target.closest('input') || e.target.closest('textarea') || e.target.closest('select') ||
+                    e.target.closest('button') || e.target.closest('a') || e.target.closest('.ccs-item') || e.target.closest('.nav-text-btn')) {
+                    return;
+                }
+                startSwipeDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (dragActive) moveSwipeDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (dragActive) endSwipeDrag();
+            });
+
+            // --- Trackpad Wheel Listeners ---
+            let wheelAccumulatorX = 0;
+            let wheelDebounceTimeout = null;
+
+            window.addEventListener('wheel', (e) => {
+                if (!canGoBack()) return;
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    wheelAccumulatorX = 0;
+                    return;
+                }
+                if (e.target.closest('.leaflet-container') || e.target.closest('#drawSearchCanvas') || e.target.closest('#imageAnalysisCanvas')) {
+                    return;
+                }
+
+                const deviceLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+                direction = deviceLang.startsWith('ar') ? 'rtl' : 'ltr';
+
+                const isBackScroll = (direction === 'ltr' && e.deltaX < 0) || (direction === 'rtl' && e.deltaX > 0);
+
+                if (isBackScroll) {
+                    wheelAccumulatorX += Math.abs(e.deltaX);
+                    clearTimeout(wheelDebounceTimeout);
+                    wheelDebounceTimeout = setTimeout(() => {
+                        if (wheelAccumulatorX >= 80) {
+                            handleBackNavigation();
+                        }
+                        wheelAccumulatorX = 0;
+                    }, 50);
+                } else {
+                    wheelAccumulatorX = 0;
+                }
+            }, { passive: true });
+
+            // --- Disable Page Pinch-Zoom globally (except on maps and modal zoom wrappers) ---
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 1) {
+                    if (e.target.closest('.leaflet-container') || e.target.closest('#imgWrapper') || e.target.closest('.leaflet-zoom-animated')) {
+                        return;
+                    }
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
         /* ===================================================
            ENTRY DETAIL
            =================================================== */
     </script>
+
+    <!-- Sign Detail Modal -->
+    <div id="signDetailModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 20000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; padding: 24px; display: flex; flex-direction: column; gap: 20px; text-align: right; direction: rtl;">
+            <button id="closeSignDetailModal" class="icon-btn" style="position: absolute; top: 16px; left: 16px; border: none; background: transparent; cursor: pointer; color: var(--text-secondary);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div id="signDetailHeader" style="display: flex; gap: 20px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-top: 10px;">
+                <div id="signDetailChar" style="font-family: Sumerian, Assyrian, Babylonian, serif; font-size: 5rem; color: var(--accent); line-height: 1; min-width: 80px; text-align: center;">𒀀</div>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="font-size: 1.4rem; font-weight: bold; color: var(--accent);" id="signDetailLabat">رقم لابات: 579</div>
+                    <div style="font-size: 1.1rem; color: var(--text); font-weight: 500;" id="signDetailNames">القيمة الصوتية: a (A)</div>
+                    <div style="font-size: 0.95rem; color: var(--text-secondary);" id="signDetailNotes"></div>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; flex: 1;">
+                <h4 style="margin: 0; color: var(--text); font-size: 1.2rem; border-bottom: 2px solid var(--accent); padding-bottom: 6px; display: inline-block; width: fit-content;">المفردات والمدن والآلهة المرتبطة</h4>
+                <div id="signDetailMatchesList" style="display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 45vh; padding-left: 4px;">
+                    <!-- Grouped matches will go here -->
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
