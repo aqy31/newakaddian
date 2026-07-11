@@ -14124,7 +14124,7 @@
                     return `
                         ${extraAr}
                         <div class="ed-row">
-                            <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color: var(--accent); cursor: pointer; text-decoration: underline;" onclick="openSignDetailModalByLabat('${r.labat}')" title="عرض تفاصيل العلامة ومطابقاتها">
+                            <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color:var(--red);">
                                 ${r.labat ? r.labat : ''}
                             </span>
                             <span class="ed-cunei">
@@ -14156,9 +14156,9 @@
 
                 const readingsHTML = entry.sumerianReadings.map(r => `
                     <div class="ed-row">
-                        <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color: var(--accent); cursor: pointer; text-decoration: underline;" onclick="openSignDetailModalByLabat('${r.labat}')" title="عرض تفاصيل العلامة ومطابقاتها">
-                            <span class="lang-ar">العلامة:${r.labat || ''}</span>
-                            <span class="lang-en">Sign:${r.labat || ''}</span>
+                        <span class="ed-labat" style="font-family: 'EB Garamond', 'Amiri', serif; color:var(--red);">
+                            <span class="lang-ar" style="cursor:pointer; color:inherit; text-decoration:underline;" onclick="openImgModal('${r.labat}')" title="عرض صورة المصدر">العلامة:${r.labat || ''}</span>
+                            <span class="lang-en" style="cursor:pointer; color:inherit; text-decoration:underline;" onclick="openImgModal('${r.labat}')" title="View Source Image">Sign:${r.labat || ''}</span>
                         </span>
                         <div class="ed-row-left">
                             <span class="ed-sum">${r.sumerian}</span>
@@ -16277,6 +16277,66 @@
             redrawCanvas();
         }
 
+        function applyAdaptiveThreshold(ctx, w, h) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const gray = new Uint8Array(w * h);
+            
+            // 1. Grayscale conversion using luminance coefficients
+            for (let i = 0; i < w * h; i++) {
+                gray[i] = Math.round(data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114);
+            }
+            
+            // 2. Compute integral image (Summed-Area Table) for fast O(1) area sums
+            const integral = new Float64Array(w * h);
+            for (let y = 0; y < h; y++) {
+                let rowSum = 0;
+                for (let x = 0; x < w; x++) {
+                    rowSum += gray[y * w + x];
+                    const prevRowVal = y > 0 ? integral[(y - 1) * w + x] : 0;
+                    integral[y * w + x] = rowSum + prevRowVal;
+                }
+            }
+            
+            // 3. Adaptive local thresholding
+            const radius = 8; // 17x17 window size
+            const C = 10;     // local offset threshold
+            const outData = new Uint8Array(w * h);
+            
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const x1 = Math.max(0, x - radius);
+                    const y1 = Math.max(0, y - radius);
+                    const x2 = Math.min(w - 1, x + radius);
+                    const y2 = Math.min(h - 1, y + radius);
+                    
+                    const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+                    
+                    // Sum lookup from integral image
+                    const sum = integral[y2 * w + x2] 
+                              - (x1 > 0 ? integral[y2 * w + (x1 - 1)] : 0)
+                              - (y1 > 0 ? integral[(y1 - 1) * w + x2] : 0)
+                              + (x1 > 0 && y1 > 0 ? integral[(y1 - 1) * w + (x1 - 1)] : 0);
+                              
+                    const avg = sum / count;
+                    const idx = y * w + x;
+                    outData[idx] = (gray[idx] < avg - C) ? 0 : 255;
+                }
+            }
+            
+            // 4. Overwrite ImageData with binary values
+            for (let i = 0; i < w * h; i++) {
+                const idx = i * 4;
+                const val = outData[i];
+                data[idx] = val;
+                data[idx + 1] = val;
+                data[idx + 2] = val;
+                data[idx + 3] = 255;
+            }
+            
+            ctx.putImageData(imgData, 0, 0);
+        }
+
         function handleImageUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -16308,6 +16368,9 @@
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
+                    
+                    // Apply adaptive integral binarization filter
+                    applyAdaptiveThreshold(ctx, w, h);
                     
                     document.getElementById('imagePreviewWrapper').style.display = 'flex';
                 };
