@@ -818,6 +818,103 @@
         body {
             touch-action: manipulation; /* Disables double-tap zoom on mobile inputs and buttons */
         }
+
+        /* ===================================================
+           AUDITING & REVIEW PAGE CSS
+           =================================================== */
+        .audit-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .audit-tab-content {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .letter-pill, .cat-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            font-weight: 500;
+            margin: 4px;
+            border-style: solid;
+        }
+        .letter-pill:hover, .cat-pill:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .letter-pill.active, .cat-pill.active {
+            background: var(--accent);
+            color: #fff !important;
+            border-color: var(--accent);
+        }
+        .audit-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.015);
+            transition: all 0.25s ease;
+            position: relative;
+            text-align: right;
+        }
+        .audit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border-color: var(--accent);
+        }
+        .audit-card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .audit-card-name-ar {
+            font-family: 'EB Garamond', 'Amiri', serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text);
+        }
+        .audit-card-name-akk {
+            font-family: 'EB Garamond', 'Amiri', serif;
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--accent);
+            direction: ltr;
+        }
+        .audit-card-id {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--border-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .audit-signs-table th, .audit-signs-table td {
+            border-bottom: 1px solid var(--border-light);
+            padding: 12px;
+        }
+        .audit-signs-table tr:hover {
+            background: var(--accent-light);
+        }
+        .audit-cunei-cell {
+            font-family: var(--cuneiform-font);
+            font-size: 2.8rem;
+            color: var(--cuneiform-color);
+            line-height: 1;
+        }
     </style>
 </head>
 <body>
@@ -848,6 +945,7 @@
             <button id="navSignSearch" class="toggle-btn" data-i18n="nav_sign_search">البحث بالعلامة</button>
             <button id="navMap" class="toggle-btn" data-i18n="nav_map">خريطة المدن</button>
             <button id="navAbout" class="toggle-btn" data-i18n="nav_about">حول الموقع</button>
+            <button id="navAudit" class="toggle-btn" data-i18n="nav_audit">صفحة التدقيق والمراجعة</button>
         </div>
 
         <div class="setting-group">
@@ -1150,7 +1248,89 @@
         </div>
     </div>
 
+    <!-- ╔══════════════════════════════════════════════════════════════╗ -->
+    <!-- ║  TEMPORARY SECTION — AUDIT & REVIEW PAGE                    ║ -->
+    <!-- ║  هذه الصفحة مؤقتة للتدقيق فقط                              ║ -->
+    <!-- ║  TO DELETE: remove this entire <div id="auditPage"> block    ║ -->
+    <!-- ║             AND remove the navAudit button in settings panel ║ -->
+    <!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <div id="auditPage" class="page">
+        <div class="about-content" style="max-width: 1000px; padding: 24px 20px 80px; margin: 0 auto;">
+            <h2 style="text-align: center; margin-bottom: 12px; font-family: 'EB Garamond', 'Amiri', serif; font-size: 2.2rem;" class="lang-ar">لوحة التدقيق والمراجعة</h2>
+            <h2 style="text-align: center; margin-bottom: 12px; font-family: 'EB Garamond', 'Amiri', serif; font-size: 2.2rem;" class="lang-en">Auditing &amp; Review Board</h2>
+            <p style="text-align: center; font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 24px;" class="lang-ar">
+                تصفح ومطابقة البيانات المدخلة مع الكتاب الورقي والعلامات المسمارية مباشرة دون بحث.
+            </p>
+            <p style="text-align: center; font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 24px;" class="lang-en">
+                Browse and match entered data with the physical book and cuneiform signs directly without search.
+            </p>
+
+            <div class="audit-tabs">
+                <button class="letter-pill active" id="btnAuditAkkadian" onclick="switchAuditTab('akkadian')">
+                    <span class="lang-ar">فهرست اللغة الأكدية</span>
+                    <span class="lang-en">Akkadian Lexicon</span>
+                </button>
+                <button class="letter-pill" id="btnAuditNames" onclick="switchAuditTab('names')">
+                    <span class="lang-ar">فهرست الأسماء والمواقع</span>
+                    <span class="lang-en">Names &amp; Sites Index</span>
+                </button>
+                <button class="letter-pill" id="btnAuditSigns" onclick="switchAuditTab('signs')">
+                    <span class="lang-ar">فهرس العلامات (مؤقت)</span>
+                    <span class="lang-en">Signs Catalog (Temp)</span>
+                </button>
+            </div>
+
+            <div id="auditAkkadianSection" class="audit-tab-content">
+                <div id="auditLetterJumpNav" style="
+                    position: sticky; top: 0; z-index: 50;
+                    background: var(--bg); padding: 10px 8px;
+                    display: flex; flex-wrap: wrap; gap: 6px;
+                    justify-content: center;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 20px;
+                "></div>
+                <div id="auditAkkadianEntries" class="audit-entries-container">
+                    <!-- All entries loaded dynamically, grouped by letter -->
+                </div>
+            </div>
+
+            <!-- ── TAB 2: NAMES INDEX (TEMPORARY) ──────────────────────────────── -->
+            <!-- FIELD MAP: nameAr | nameAkk | catKey→nameAr | sumerianReadings[labat, cuneiform, sumerian] -->
+            <!-- TO DELETE THIS TAB: remove #auditNamesSection + renderAuditNamesEntries() in JS -->
+            <div id="auditNamesSection" class="audit-tab-content" style="display: none;">
+                <div id="auditNamesCats" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px;"></div>
+                <div id="auditNamesEntries" class="audit-entries-container"></div>
+            </div>
+
+            <!-- Tab 3: Signs Catalog (TEMPORARY SECTION - قسم مؤقت) -->
+            <!-- ── TAB 3: SIGNS CATALOG (TEMPORARY) ────────────────────────────── -->
+            <!-- FIELD MAP: char(cuneiform) | labat(number) | phoneticSub | name -->
+            <!-- TO DELETE THIS TAB: remove #auditSignsSection + renderAuditSigns() in JS -->
+            <div id="auditSignsSection" class="audit-tab-content" style="display: none; border: 1px dashed var(--accent); padding: 16px; border-radius: 12px;">
+                <div style="background: var(--accent-light); padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <strong style="color: var(--accent);">⚠️ <span class="lang-ar">قسم مؤقت للتدقيق السريع</span><span class="lang-en">Temporary Quick Audit</span></strong>
+                    <div style="font-size: 0.9rem; font-weight: bold; background: var(--border-light); padding: 6px 12px; border-radius: 4px; color: var(--text);">
+                        <span class="lang-ar">الإجمالي: </span><span class="lang-en">Total: </span>
+                        <span id="auditSignsCount">0</span>
+                    </div>
+                </div>
+                <!-- Signs letter jump-nav — filled by renderAuditSigns() -->
+                <div id="auditSignsLetterJumpNav" style="
+                    position: sticky; top: 0; z-index: 50;
+                    background: var(--bg); padding: 10px 8px;
+                    display: flex; flex-wrap: wrap; gap: 6px;
+                    justify-content: center;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 16px;
+                "></div>
+                <!-- Signs grouped by letter — filled by renderAuditSigns() -->
+                <div id="auditSignsByLetter"></div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
     
     <script>
         /* ===================================================
@@ -13443,6 +13623,7 @@
                 label_sum: 'سومري',
                 label_cunei: 'مسماري',
                 nav_sign_search: 'البحث بالعلامة',
+                nav_audit: 'التدقيق والمراجعة',
                 sign_search_title: 'البحث بالعلامة المسمارية',
                 mode_catalog: 'فهرس العلامات المسمارية',
                 mode_image: 'تحليل صورة',
@@ -13521,6 +13702,7 @@
                 label_sum: 'Sumerian',
                 label_cunei: 'Cuneiform',
                 nav_sign_search: 'Search by Sign',
+                nav_audit: 'Audit & Review',
                 sign_search_title: 'Search by Cuneiform Sign',
                 mode_catalog: 'Cuneiform Signs Catalog',
                 mode_image: 'Analyze Image',
@@ -13603,10 +13785,11 @@
             const navSignSearch = document.getElementById('navSignSearch');
             const navMap = document.getElementById('navMap');
             const navAbout = document.getElementById('navAbout');
+            const navAudit = document.getElementById('navAudit');
             const backBtn = document.getElementById('backBtn');
 
             function setActiveNav(btnId) {
-                [navHome, navSignSearch, navMap, navAbout].forEach(btn => {
+                [navHome, navSignSearch, navMap, navAbout, navAudit].forEach(btn => {
                     if (btn) btn.classList.remove('active');
                 });
                 const target = document.getElementById(btnId);
@@ -13666,6 +13849,17 @@
                 closeSidePanel(); 
             });
 
+            if (navAudit) {
+                navAudit.addEventListener('click', () => {
+                    clearSearch();
+                    setActiveNav('navAudit');
+                    showPage('auditPage');
+                    backBtn.style.display = 'flex';
+                    closeSidePanel();
+                    initAuditPageOnce();
+                });
+            }
+
             backBtn.addEventListener('click', () => {
                 const entryDetail = document.getElementById('entryDetail');
                 
@@ -13680,6 +13874,14 @@
                         document.getElementById('searchResults').style.display = 'block';
                         document.getElementById('searchInput').focus();
                     }
+                } else if (document.getElementById('auditPage') && document.getElementById('auditPage').classList.contains('active')) {
+                    clearSearch();
+                    isTransitioningBack = true;
+                    setActiveNav('navHome');
+                    showPage('homePage');
+                    document.getElementById('mainIndexSelection').style.display = 'flex';
+                    document.getElementById('namesCategories').style.display = 'none';
+                    document.getElementById('backBtn').style.display = 'none';
                 } else if (document.getElementById('signSearchPage').classList.contains('active')) {
                     clearSearch();
                     isTransitioningBack = true;
@@ -16277,57 +16479,100 @@
             redrawCanvas();
         }
 
-        function applyAdaptiveThreshold(ctx, w, h) {
+        function boxBlur(inGray, outBlur, w, h, radius) {
+            const temp = new Uint8Array(w * h);
+            for (let y = 0; y < h; y++) {
+                let sum = 0;
+                for (let x = -radius; x <= radius; x++) {
+                    sum += inGray[y * w + Math.min(Math.max(0, x), w - 1)];
+                }
+                for (let x = 0; x < w; x++) {
+                    temp[y * w + x] = sum / (2 * radius + 1);
+                    const nextX = Math.min(x + radius + 1, w - 1);
+                    const prevX = Math.max(0, x - radius);
+                    sum += inGray[y * w + nextX] - inGray[y * w + prevX];
+                }
+            }
+            for (let x = 0; x < w; x++) {
+                let sum = 0;
+                for (let y = -radius; y <= radius; y++) {
+                    sum += temp[Math.min(Math.max(0, y), h - 1) * w + x];
+                }
+                for (let y = 0; y < h; y++) {
+                    outBlur[y * w + x] = sum / (2 * radius + 1);
+                    const nextY = Math.min(y + radius + 1, h - 1);
+                    const prevY = Math.max(0, y - radius);
+                    sum += temp[nextY * w + x] - temp[prevY * w + x];
+                }
+            }
+        }
+
+        function applyScannerFilter(ctx, w, h) {
             const imgData = ctx.getImageData(0, 0, w, h);
             const data = imgData.data;
             const gray = new Uint8Array(w * h);
             
-            // 1. Grayscale conversion using luminance coefficients
-            for (let i = 0; i < w * h; i++) {
-                gray[i] = Math.round(data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114);
-            }
-            
-            // 2. Compute integral image (Summed-Area Table) for fast O(1) area sums
-            const integral = new Float64Array(w * h);
-            for (let y = 0; y < h; y++) {
-                let rowSum = 0;
-                for (let x = 0; x < w; x++) {
-                    rowSum += gray[y * w + x];
-                    const prevRowVal = y > 0 ? integral[(y - 1) * w + x] : 0;
-                    integral[y * w + x] = rowSum + prevRowVal;
-                }
-            }
-            
-            // 3. Adaptive local thresholding
-            const radius = 8; // 17x17 window size
-            const C = 10;     // local offset threshold
-            const outData = new Uint8Array(w * h);
-            
-            for (let y = 0; y < h; y++) {
-                for (let x = 0; x < w; x++) {
-                    const x1 = Math.max(0, x - radius);
-                    const y1 = Math.max(0, y - radius);
-                    const x2 = Math.min(w - 1, x + radius);
-                    const y2 = Math.min(h - 1, y + radius);
-                    
-                    const count = (x2 - x1 + 1) * (y2 - y1 + 1);
-                    
-                    // Sum lookup from integral image
-                    const sum = integral[y2 * w + x2] 
-                              - (x1 > 0 ? integral[y2 * w + (x1 - 1)] : 0)
-                              - (y1 > 0 ? integral[(y1 - 1) * w + x2] : 0)
-                              + (x1 > 0 && y1 > 0 ? integral[(y1 - 1) * w + (x1 - 1)] : 0);
-                              
-                    const avg = sum / count;
-                    const idx = y * w + x;
-                    outData[idx] = (gray[idx] < avg - C) ? 0 : 255;
-                }
-            }
-            
-            // 4. Overwrite ImageData with binary values
+            // 1. Grayscale conversion with alpha blending (transparency protection)
             for (let i = 0; i < w * h; i++) {
                 const idx = i * 4;
-                const val = outData[i];
+                const r = data[idx];
+                const g = data[idx + 1];
+                const b = data[idx + 2];
+                const a = data[idx + 3];
+                
+                if (a < 255) {
+                    const alpha = a / 255;
+                    gray[i] = Math.round((r * alpha + 255 * (1 - alpha)) * 0.299 +
+                                         (g * alpha + 255 * (1 - alpha)) * 0.587 +
+                                         (b * alpha + 255 * (1 - alpha)) * 0.114);
+                } else {
+                    gray[i] = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
+                }
+            }
+            
+            // 2. Large Box Blur to estimate local background illumination (paper or clay color)
+            const bgBlur = new Uint8Array(w * h);
+            boxBlur(gray, bgBlur, w, h, 20); // large radius captures local lighting gradient
+            
+            // 3. Document division thresholding (preserves solid wedge bodies, deletes backgrounds)
+            const outData = new Uint8Array(w * h);
+            for (let i = 0; i < w * h; i++) {
+                const bg = bgBlur[i] === 0 ? 1 : bgBlur[i];
+                const ratio = gray[i] / bg;
+                
+                // If local pixel is darker than background by >12%, it's solid cuneiform black
+                outData[i] = (ratio < 0.88) ? 0 : 255;
+            }
+            
+            // 4. Median noise filtering
+            const cleanData = new Uint8Array(w * h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = y * w + x;
+                    if (y === 0 || y === h - 1 || x === 0 || x === w - 1) {
+                        cleanData[idx] = outData[idx];
+                        continue;
+                    }
+                    let blackNeighbors = 0;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            if (outData[(y + dy) * w + (x + dx)] === 0) {
+                                blackNeighbors++;
+                            }
+                        }
+                    }
+                    if (outData[idx] === 0 && blackNeighbors < 2) {
+                        cleanData[idx] = 255;
+                    } else {
+                        cleanData[idx] = outData[idx];
+                    }
+                }
+            }
+            
+            // 5. Write back binary values
+            for (let i = 0; i < w * h; i++) {
+                const idx = i * 4;
+                const val = cleanData[i];
                 data[idx] = val;
                 data[idx + 1] = val;
                 data[idx + 2] = val;
@@ -16341,10 +16586,17 @@
             const file = e.target.files[0];
             if (!file) return;
             
-            document.getElementById('uploadedFileName').textContent = file.name;
+            const fileName = file.name;
+            const isHeic = fileName.toLowerCase().endsWith('.heic') || fileName.toLowerCase().endsWith('.heif');
             
-            const reader = new FileReader();
-            reader.onload = function(event) {
+            const nameDisplay = document.getElementById('uploadedFileName');
+            if (isHeic) {
+                nameDisplay.textContent = fileName + (currentLang === 'ar' ? ' (جاري تحويل صيغة HEIC...) ⏳' : ' (Converting HEIC...) ⏳');
+            } else {
+                nameDisplay.textContent = fileName;
+            }
+            
+            const processImgSrc = (src) => {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.getElementById('imageAnalysisCanvas');
@@ -16369,14 +16621,37 @@
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
                     
-                    // Apply adaptive integral binarization filter
-                    applyAdaptiveThreshold(ctx, w, h);
+                    // Apply document scanner filter (keeps wedges solid and removes shadows)
+                    applyScannerFilter(ctx, w, h);
                     
                     document.getElementById('imagePreviewWrapper').style.display = 'flex';
+                    if (isHeic) {
+                        nameDisplay.textContent = fileName + (currentLang === 'ar' ? ' (تم التحويل بنجاح) ✓' : ' (Converted successfully) ✓');
+                    }
                 };
-                img.src = event.target.result;
+                img.src = src;
             };
-            reader.readAsDataURL(file);
+
+            if (isHeic && typeof heic2any !== 'undefined') {
+                heic2any({
+                    blob: file,
+                    toType: "image/jpeg",
+                    quality: 0.8
+                })
+                .then(function(conversionResult) {
+                    const url = URL.createObjectURL(conversionResult);
+                    processImgSrc(url);
+                })
+                .catch(function(err) {
+                    console.error("HEIC conversion failed:", err);
+                    nameDisplay.textContent = fileName + " (فشل التحويل)";
+                    const objectUrl = URL.createObjectURL(file);
+                    processImgSrc(objectUrl);
+                });
+            } else {
+                const objectUrl = URL.createObjectURL(file);
+                processImgSrc(objectUrl);
+            }
         }
 
         function initScriptSwitcher() {
@@ -17103,6 +17378,354 @@
                 }
             }, { passive: false });
         }
+
+        /* ╔══════════════════════════════════════════════════════════════╗
+           ║  TEMPORARY SECTION — AUDIT & REVIEW SYSTEM                  ║
+           ║  هذا القسم مؤقت للتدقيق فقط - يمكن حذفه بأمان             ║
+           ║                                                              ║
+           ║  TO DELETE ALL AUDIT CODE:                                   ║
+           ║  1. Delete the <div id="auditPage"> block in HTML            ║
+           ║  2. Delete this entire JS section (from this comment         ║
+           ║     to the matching END comment below)                       ║
+           ║  3. Delete the navAudit button in the settings panel HTML    ║
+           ╚══════════════════════════════════════════════════════════════╝ */
+
+        let isAuditInitialized = false;
+        let currentAuditLetter = '';
+        let currentAuditCatKeys = [];
+
+        /* ── AUDIT: TAB SWITCHER ── */
+        function switchAuditTab(tabId) {
+            document.getElementById('auditAkkadianSection').style.display = 'none';
+            document.getElementById('auditNamesSection').style.display = 'none';
+            document.getElementById('auditSignsSection').style.display = 'none';
+            document.getElementById('btnAuditAkkadian').classList.remove('active');
+            document.getElementById('btnAuditNames').classList.remove('active');
+            document.getElementById('btnAuditSigns').classList.remove('active');
+
+            if (tabId === 'akkadian') {
+                document.getElementById('auditAkkadianSection').style.display = 'block';
+                document.getElementById('btnAuditAkkadian').classList.add('active');
+            } else if (tabId === 'names') {
+                document.getElementById('auditNamesSection').style.display = 'block';
+                document.getElementById('btnAuditNames').classList.add('active');
+                if (currentAuditCatKeys.length === 0) {
+                    const firstBtn = document.querySelector('#auditNamesCats .cat-pill');
+                    if (firstBtn) firstBtn.click();
+                }
+            } else if (tabId === 'signs') {
+                document.getElementById('auditSignsSection').style.display = 'block';
+                document.getElementById('btnAuditSigns').classList.add('active');
+                renderAuditSigns();
+            }
+            window.scrollTo(0, 0);
+        }
+
+        /* ── AUDIT: HELPER — GET FIRST LETTER ── */
+        function getAkkadianLetter(word) {
+            if (!word) return '?';
+            return word.trim().charAt(0).toLowerCase();
+        }
+
+        /* ── AUDIT: MAIN INIT (called once when entering audit page) ── */
+        function initAuditPageOnce() {
+            if (isAuditInitialized) return;
+            isAuditInitialized = true;
+
+            // --- SUB-SECTION 1: Akkadian Lexicon (TEMPORARY) ---
+            // FIELDS RENDERED: nameAr | nameAkk | readings[labat, cuneiform, sumerian, arabic]
+            // TO REMOVE THIS SUB-SECTION: delete renderAllAuditAkkadianEntries() call + its function below
+            renderAllAuditAkkadianEntries();
+
+            // --- SUB-SECTION 2: Names Index (TEMPORARY) ---
+            // FIELDS RENDERED: nameAr | nameAkk | category nameAr | readings[labat, cuneiform, sumerian]
+            // TO REMOVE THIS SUB-SECTION: delete the nameCats block below + renderAuditNamesEntries() function
+            const nameCatsContainer = document.getElementById('auditNamesCats');
+            const nameCats = [
+                { labelAr: 'أسماء المدن والمواقع', labelEn: 'Cities & Sites',       keys: ['cities'] },
+                { labelAr: 'الآلهة والعفاريت',     labelEn: 'Gods & Demons',         keys: ['gods', 'demons'] },
+                { labelAr: 'النجوم والابراج والكواكب', labelEn: 'Stars & Planets',   keys: ['stars', 'planets'] },
+                { labelAr: 'الأشهر الآشورية',      labelEn: 'Assyrian Months',       keys: ['months'] }
+            ];
+            window._auditNameCats = nameCats; // stored globally for index-based lookup
+
+            nameCatsContainer.innerHTML = nameCats.map((cat, idx) => {
+                return `<button class="cat-pill" data-catidx="${idx}" onclick="selectAuditNameCat(this)">
+                    <span class="lang-ar">${cat.labelAr}</span>
+                    <span class="lang-en">${cat.labelEn}</span>
+                </button>`;
+            }).join('');
+
+            const firstCatBtn = nameCatsContainer.querySelector('.cat-pill');
+            if (firstCatBtn) firstCatBtn.click();
+        }
+
+        /* ── AUDIT: LETTER NAV HELPER (shared by Akkadian & Signs) ── */
+        function buildLetterJumpNav(navContainerId, sortedLetters, anchorPrefix) {
+            const nav = document.getElementById(navContainerId);
+            if (!nav) return;
+            nav.innerHTML = sortedLetters.map(letter => {
+                return `<button
+                    style="
+                        min-width: 34px; height: 34px; border-radius: 8px;
+                        border: 1px solid var(--border); background: var(--bg-card);
+                        color: var(--text); font-family: 'EB Garamond', serif;
+                        font-size: 1.1rem; font-weight: bold; cursor: pointer;
+                        transition: background 0.15s, color 0.15s;
+                        padding: 0 6px;
+                    "
+                    onmouseover="this.style.background='var(--accent)';this.style.color='#fff';"
+                    onmouseout="this.style.background='var(--bg-card)';this.style.color='var(--text)';"
+                    onclick="
+                        const el = document.getElementById('${anchorPrefix}-' + '${letter}'.replace(/[^a-z]/g,'_'));
+                        if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+                    "
+                    title="الانتقال لحرف ${letter.toUpperCase()}"
+                >${letter.toUpperCase()}</button>`;
+            }).join('');
+        }
+
+        function selectAuditNameCat(btn) {
+            const idx = parseInt(btn.dataset.catidx);
+            const cat = window._auditNameCats[idx];
+            if (!cat) return;
+            document.querySelectorAll('#auditNamesCats .cat-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentAuditCatKeys = cat.keys;
+            renderAuditNamesEntries(cat.keys);
+        }
+
+        /* ══════════════════════════════════════════════════════════════
+           TEMPORARY SUB-SECTION A — AKKADIAN LEXICON RENDER
+           FIELDS: nameAr (Arabic name) | nameAkk (Akkadian) |
+                   readings.labat | readings.cuneiform |
+                   readings.sumerian | readings.arabic
+           TO DELETE: remove this function + renderAllAuditAkkadianEntries() call in initAuditPageOnce
+           ══════════════════════════════════════════════════════════════ */
+        function renderAllAuditAkkadianEntries() {
+            const container = document.getElementById('auditAkkadianEntries');
+            const allEntries = DICTIONARY_DATA.akkadian_lexicon.entries;
+
+            // Group entries by first letter of nameAkk
+            const groups = {};
+            allEntries.forEach(entry => {
+                const letter = getAkkadianLetter(entry.nameAkk);
+                if (!groups[letter]) groups[letter] = [];
+                groups[letter].push(entry);
+            });
+            const sortedLetters = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'en'));
+
+            // Build the sticky jump-nav bar at top
+            buildLetterJumpNav('auditLetterJumpNav', sortedLetters, 'akk-letter');
+
+            // Build all letter sections
+            let html = '';
+            sortedLetters.forEach(letter => {
+                const anchorId = 'akk-letter-' + letter.replace(/[^a-z]/g, '_');
+                // FIELD: letter heading (first letter of nameAkk)
+                html += `
+                    <div id="${anchorId}" style="
+                        scroll-margin-top: 80px;
+                        background: var(--bg-card);
+                        border-bottom: 2px solid var(--accent);
+                        padding: 10px 16px; margin-bottom: 16px; margin-top: 24px;
+                        border-radius: 8px 8px 0 0;
+                        display: flex; align-items: center; gap: 12px;
+                    ">
+                        <span style="font-family:'EB Garamond',serif; font-size:2.2rem; font-weight:bold; color:var(--accent);">${letter.toUpperCase()}</span>
+                        <span style="font-size:0.9rem; color:var(--text-secondary); font-weight:500;">${groups[letter].length} مفردة</span>
+                    </div>
+                `;
+
+                groups[letter].forEach(entry => {
+                    // FIELD: nameAkk — strip parenthetical notes
+                    const akkNameOnly = entry.nameAkk.split('(')[0].trim();
+
+                    // FIELD: sumerianReadings — labat, cuneiform, sumerian, arabic
+                    let readingsHtml = entry.sumerianReadings.map(r => {
+                        // FIELD: readings.arabic — only show if different from nameAr
+                        let arabicPart = '';
+                        if (r.arabic && r.arabic.trim() !== '' && r.arabic.trim() !== entry.nameAr.trim()) {
+                            arabicPart = `<div data-field="readings.arabic" style="font-size:0.9rem;color:var(--text-secondary);margin-top:4px;font-family:'Amiri',serif;">↳ ${r.arabic}</div>`;
+                        }
+                        return `
+                            <div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px dashed var(--border-light);flex-wrap:wrap;">
+                                <!-- FIELD: readings.labat -->
+                                <span data-field="readings.labat" style="cursor:pointer;text-decoration:underline;color:var(--red);font-weight:bold;font-size:0.95rem;white-space:nowrap;flex-shrink:0;"
+                                    onclick="openImgModal('${r.labat}')" title="عرض صورة المصدر">
+                                    رقم العلامة: ${r.labat || ''}
+                                </span>
+                                <!-- FIELD: readings.cuneiform -->
+                                <span data-field="readings.cuneiform" style="font-family:var(--cuneiform-font);font-size:2.2rem;color:var(--cuneiform-color);line-height:1;flex-shrink:0;">${r.cuneiform || ''}</span>
+                                <div style="flex:1;text-align:left;direction:ltr;">
+                                    <!-- FIELD: readings.sumerian -->
+                                    <div data-field="readings.sumerian" style="font-family:'EB Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--text);">${r.sumerian || ''}</div>
+                                    ${arabicPart}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    html += `
+                        <div class="audit-card" data-entry-id="${entry.id}">
+                            <div class="audit-card-title-row">
+                                <div style="flex:1;">
+                                    <!-- FIELD: nameAr -->
+                                    <div data-field="nameAr" style="font-family:'EB Garamond','Amiri',serif;font-size:1.7rem;font-weight:bold;color:var(--text);margin-bottom:4px;">${entry.nameAr}</div>
+                                    <!-- FIELD: nameAkk -->
+                                    <div data-field="nameAkk" style="font-family:'EB Garamond',serif;font-size:1.3rem;font-style:italic;color:var(--accent);direction:ltr;text-align:left;">${akkNameOnly}</div>
+                                </div>
+                            </div>
+                            <div style="margin-top:8px;">${readingsHtml}</div>
+                        </div>
+                    `;
+                });
+            });
+            container.innerHTML = html;
+        }
+        /* END OF TEMPORARY SUB-SECTION A */
+
+        /* ══════════════════════════════════════════════════════════════
+           TEMPORARY SUB-SECTION B — NAMES INDEX RENDER
+           FIELDS: nameAr | nameAkk | catKey→nameAr (category label) |
+                   readings.labat | readings.cuneiform | readings.sumerian
+           TO DELETE: remove this function + nameCats block in initAuditPageOnce
+           ══════════════════════════════════════════════════════════════ */
+        function renderAuditNamesEntries(catKeys) {
+            const container = document.getElementById('auditNamesEntries');
+            let allEntries = [];
+            catKeys.forEach(key => {
+                if (DICTIONARY_DATA[key] && DICTIONARY_DATA[key].entries) {
+                    allEntries = allEntries.concat(DICTIONARY_DATA[key].entries.map(e => ({...e, catKey: key})));
+                }
+            });
+
+            let html = '';
+            allEntries.forEach(entry => {
+                // FIELD: nameAkk
+                const akkNameOnly = entry.nameAkk ? entry.nameAkk.split('(')[0].trim() : '';
+                // FIELD: catKey→nameAr (sub-category label)
+                const subCatName = DICTIONARY_DATA[entry.catKey].nameAr;
+
+                // FIELD: sumerianReadings — labat, cuneiform, sumerian
+                let readingsHtml = entry.sumerianReadings ? entry.sumerianReadings.map(r => `
+                    <div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px dashed var(--border-light);flex-wrap:wrap;">
+                        <span data-field="readings.labat" style="cursor:pointer;text-decoration:underline;color:var(--red);font-weight:bold;font-size:0.95rem;white-space:nowrap;"
+                            onclick="openImgModal('${r.labat}')" title="عرض صورة المصدر">
+                            رقم العلامة: ${r.labat || ''}
+                        </span>
+                        <span data-field="readings.cuneiform" style="font-family:var(--cuneiform-font);font-size:2.2rem;color:var(--cuneiform-color);line-height:1;">${r.cuneiform || ''}</span>
+                        <div style="flex:1;text-align:left;direction:ltr;">
+                            <div data-field="readings.sumerian" style="font-family:'EB Garamond',serif;font-size:1.1rem;font-weight:600;">${r.sumerian || ''}</div>
+                        </div>
+                    </div>
+                `).join('') : '';
+
+                html += `
+                    <div class="audit-card" data-entry-id="${entry.id}">
+                        <div class="audit-card-title-row">
+                            <!-- FIELD: nameAr -->
+                            <div data-field="nameAr" style="font-family:'EB Garamond','Amiri',serif;font-size:1.7rem;font-weight:bold;color:var(--text);margin-bottom:4px;">${entry.nameAr}</div>
+                            <!-- FIELD: nameAkk -->
+                            <div data-field="nameAkk" style="font-family:'EB Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--accent);direction:ltr;">${akkNameOnly}</div>
+                            <!-- FIELD: category (catKey→nameAr) -->
+                            <span data-field="category" style="font-size:0.85rem;background:var(--accent-light);color:var(--accent);font-weight:bold;border:1px solid var(--accent);padding:2px 10px;border-radius:20px;margin-top:4px;display:inline-block;">${subCatName}</span>
+                        </div>
+                        <div style="margin-top:8px;">${readingsHtml}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html || '<p style="text-align:center;color:var(--text-secondary);padding:20px;">لا توجد أسماء في هذا القسم</p>';
+        }
+        /* END OF TEMPORARY SUB-SECTION B */
+
+        /* ══════════════════════════════════════════════════════════════
+           TEMPORARY SUB-SECTION C — SIGNS CATALOG RENDER
+           FIELDS: char (cuneiform symbol) | labat (sign number) |
+                   phoneticSub (phonetic value) | name (sign name)
+           TO DELETE: remove renderAuditSigns() + #auditSignsSection HTML
+           ══════════════════════════════════════════════════════════════ */
+        function renderAuditSigns() {
+            const container = document.getElementById('auditSignsByLetter');
+            const countEl   = document.getElementById('auditSignsCount');
+            if (!container || !LABAT_SIGNS_DATA) return;
+
+            countEl.textContent = LABAT_SIGNS_DATA.length;
+
+            // Group by first letter of phoneticSub (e.g. 'a', 'b', 'ba'→'b')
+            const groups = {};
+            LABAT_SIGNS_DATA.forEach(item => {
+                const raw = (item.phoneticSub || item.name || '?').trim();
+                const letter = raw.charAt(0).toLowerCase();
+                if (!groups[letter]) groups[letter] = [];
+                groups[letter].push(item);
+            });
+            const sortedLetters = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'en'));
+
+            // Build jump-nav for signs
+            buildLetterJumpNav('auditSignsLetterJumpNav', sortedLetters, 'sign-letter');
+
+            let html = '';
+            sortedLetters.forEach(letter => {
+                const anchorId = 'sign-letter-' + letter.replace(/[^a-z]/g, '_');
+                // FIELD: letter heading (first letter of phoneticSub)
+                html += `
+                    <div id="${anchorId}" style="
+                        scroll-margin-top: 80px;
+                        background: var(--bg-card);
+                        border-bottom: 2px solid var(--accent);
+                        padding: 10px 16px; margin-bottom: 12px; margin-top: 20px;
+                        border-radius: 8px 8px 0 0;
+                        display: flex; align-items: center; gap: 12px;
+                    ">
+                        <span style="font-family:'EB Garamond',serif;font-size:2.2rem;font-weight:bold;color:var(--accent);">${letter.toUpperCase()}</span>
+                        <span style="font-size:0.9rem;color:var(--text-secondary);">${groups[letter].length} علامة</span>
+                    </div>
+                `;
+
+                // Render as a compact table per letter group
+                html += `<div style="overflow-x:auto;border:1px solid var(--border-light);border-radius:0 0 8px 8px;margin-bottom:8px;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:var(--bg);border-bottom:1px solid var(--border);">
+                                <th style="padding:8px 12px;text-align:center;font-size:0.85rem;color:var(--text-secondary);">العلامة</th>
+                                <th style="padding:8px 12px;text-align:center;font-size:0.85rem;color:var(--text-secondary);">رقم لابات</th>
+                                <th style="padding:8px 12px;text-align:center;font-size:0.85rem;color:var(--text-secondary);">القيمة الصوتية</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                groups[letter].forEach(item => {
+                    html += `
+                        <tr style="border-bottom:1px solid var(--border-light);">
+                            <!-- FIELD: char (cuneiform symbol) -->
+                            <td data-field="char" style="padding:10px 14px;text-align:center;font-family:var(--cuneiform-font);font-size:2.2rem;color:var(--cuneiform-color);line-height:1;">${item.char || ''}</td>
+                            <!-- FIELD: labat (sign number) -->
+                            <td data-field="labat" style="padding:10px 14px;text-align:center;font-weight:bold;color:var(--red);cursor:pointer;text-decoration:underline;"
+                                onclick="openImgModal('${item.labat}')" title="عرض صورة المصدر">${item.labat || ''}</td>
+                            <!-- FIELD: phoneticSub + name -->
+                            <td data-field="phoneticSub" style="padding:10px 14px;text-align:center;direction:ltr;font-size:1.05rem;">
+                                ${item.phoneticSub || ''} ${item.name ? '<span style="color:var(--text-secondary);font-size:0.9rem;">('+item.name+')</span>' : ''}
+                            </td>
+                        </tr>`;
+                });
+
+                html += `</tbody></table></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+        /* END OF TEMPORARY SUB-SECTION C */
+
+        // Expose audit functions globally
+        window.switchAuditTab   = switchAuditTab;
+        window.initAuditPageOnce = initAuditPageOnce;
+        window.selectAuditLetter = function() {}; // kept for backwards compat, no longer used
+        window.selectAuditNameCat = selectAuditNameCat;
+
+        /* ══════════════════════════════════════════════════════════════
+           END OF TEMPORARY AUDIT & REVIEW SYSTEM
+           ══════════════════════════════════════════════════════════════ */
 
         /* ===================================================
            ENTRY DETAIL
